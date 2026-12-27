@@ -1,6 +1,6 @@
 # Monelune
 
-**Discover · Watch · Enjoy**
+**Discover | Watch | Enjoy**
 
 Monelune is a modern movie and TV show discovery platform designed to bring your favorite films and series together in one place.
 
@@ -17,11 +17,11 @@ The application provides a cinematic and intuitive experience for discovering mo
 
 ## Built With
 
-- [Angular](https://angular.dev/) – Frontend framework
-- [TypeScript](https://www.typescriptlang.org/) – Programming language
-- [Bootstrap](https://getbootstrap.com/) – CSS framework
-- [Bootstrap Icons](https://icons.getbootstrap.com/) – Icon library
-- SCSS – Styling
+- [Angular](https://angular.dev/) - Frontend framework
+- [TypeScript](https://www.typescriptlang.org/) - Programming language
+- [Bootstrap](https://getbootstrap.com/) - CSS framework
+- [Bootstrap Icons](https://icons.getbootstrap.com/) - Icon library
+- [SCSS](https://sass-lang.com/) – Styling
 
 ## Getting Started
 
