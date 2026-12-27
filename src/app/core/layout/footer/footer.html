@@ -1,0 +1,22 @@
+<footer class="footer">
+  <div class="footer-content">
+    <a class="footer-brand d-flex align-items-center gap-1" routerLink="/" aria-label="Monelune homepage">
+      <img src="icon-no-background.png" alt="App icon" class="brand-icon">
+      <span class="brand-name">mone<span>lune</span></span>
+    </a>
+
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/discover" routerLinkActive="active">Discover</a>
+      <a routerLink="/movies" routerLinkActive="active">Movies</a>
+      <a routerLink="/tv-shows" routerLinkActive="active">TV Shows</a>
+      <a href="https://github.com/pintargasper/monelune" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-github"></i>GitHub
+      </a>
+    </nav>
+
+    <div class="footer-copyright">
+      © 2026 Monelune
+    </div>
+  </div>
+</footer>

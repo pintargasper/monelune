@@ -21,7 +21,7 @@ The application provides a cinematic and intuitive experience for discovering mo
 - [TypeScript](https://www.typescriptlang.org/) - Programming language
 - [Bootstrap](https://getbootstrap.com/) - CSS framework
 - [Bootstrap Icons](https://icons.getbootstrap.com/) - Icon library
-- [SCSS](https://sass-lang.com/) – Styling
+- [SCSS](https://sass-lang.com/) - Styling
 
 ## Getting Started
 
