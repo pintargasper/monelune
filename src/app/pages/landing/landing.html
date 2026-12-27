@@ -44,55 +44,38 @@
       </div>
 
       @if (moviesLoading) {
-        <div class="row g-4 flex-nowrap overflow-hidden">
-          @for (item of [1, 2, 3, 4]; track item) {
-            <div class="col-6 col-md-4 col-lg-3">
-              <div class="movie-card">
-                <div class="movie-poster placeholder-glow">
-                  <span class="placeholder w-100 h-100"></span>
-                </div>
-                <div class="movie-info">
-                  <span class="placeholder col-8"></span>
-                  <span class="placeholder col-5 mt-2"></span>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
-      } @else if (moviesError) {
-        <div class="text-center py-5">
-          <i class="bi bi-exclamation-circle fs-2"></i>
-          <p class="mt-3 mb-0">{{ moviesError }}</p>
-        </div>
-      } @else {
-        <div class="row g-4 flex-nowrap overflow-hidden">
+        <div class="loading-message">Loading movies...</div>
+      } @else if (trendingMovies.length) {
+        <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (movie of trendingMovies; track movie.id) {
-            <div class="col-6 col-md-4 col-lg-3">
-              <article class="movie-card">
-                <div class="movie-poster">
-                  @if (movie.poster_path) {
-                   <img [src]="getMoviePoster(movie.poster_path)" [alt]="movie.title + ' poster'" loading="lazy">
-                  } @else {
-                    <div class="poster-placeholder d-flex align-items-center justify-content-center h-100">
-                      <i class="bi bi-image fs-1"></i>
-                    </div>
-                  }
-                  <span class="movie-rating"><i class="bi bi-star-fill"></i>{{ movie.vote_average | number:'1.1-1' }}</span>
-                </div>
-                <div class="movie-info">
-                  <h3>{{ movie.title }}</h3>
-                  <span>
-                    @if (movie.release_date) {
-                      {{ movie.release_date | date:'yyyy' }}
+            <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+              <article class="media-card">
+                <div class="media-poster">
+                  <img [src]="tmdbService.getImageUrl(movie.poster_path)" [alt]="movie.title" />
+                  @if (getMovieCinemaStatus(movie); as status) {
+                  <span class="media-status" [class.now-playing]="status === 'now-playing'" [class.coming-soon]="status === 'coming-soon'">
+                    @if (status === 'now-playing') {
+                      NOW IN CINEMAS
                     } @else {
-                      Release date unknown
+                      COMING SOON
                     }
                   </span>
+                  }
+                  <div class="media-rating">
+                    <i class="bi bi-star-fill"></i>
+                    {{ movie.vote_average | number:'1.1-1' }}
+                  </div>
+                </div>
+                <div class="media-info">
+                  <h3>{{ movie.title }}</h3>
+                  <span>{{ getYear(movie.release_date) }}</span>
                 </div>
               </article>
             </div>
-          }
-        </div>
+            }
+          </div>
+      } @else {
+        <p class="empty-message text-center">No trending movies available</p>
       }
     </div>
   </section>
@@ -109,55 +92,38 @@
       </div>
 
       @if (tvShowsLoading) {
-        <div class="row g-4 flex-nowrap overflow-hidden">
-          @for (item of [1, 2, 3, 4]; track item) {
-            <div class="col-6 col-md-4 col-lg-3">
-              <div class="movie-card">
-                <div class="movie-poster placeholder-glow">
-                  <span class="placeholder w-100 h-100"></span>
-                </div>
-                <div class="movie-info">
-                  <span class="placeholder col-8"></span>
-                  <span class="placeholder col-5 mt-2"></span>
+        <div class="loading-message">Loading TV shows...</div>
+      } @else if (trendingTvShows.length) {
+        <div class="row g-4 flex-nowrap overflow-hidden media-row">
+          @for (tvShow of trendingTvShows; track tvShow.id) {
+          <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+            <article class="media-card">
+              <div class="media-poster">
+                <img [src]="tmdbService.getImageUrl(tvShow.poster_path)" [alt]="tvShow.name" />
+                @if (getTvShowAiringStatus(tvShow); as status) {
+                  <span class="media-status" [class.now-playing]="status === 'now-airing'" [class.coming-soon]="status === 'coming-soon'">
+                  @if (status === 'now-airing') {
+                    NOW AIRING
+                  } @else {
+                    COMING SOON
+                  }
+                  </span>
+                }
+                <div class="media-rating">
+                  <i class="bi bi-star-fill"></i>
+                  {{ tvShow.vote_average | number:'1.1-1' }}
                 </div>
               </div>
-            </div>
+              <div class="media-info">
+                <h3>{{ tvShow.name }}</h3>
+                <span>{{ getYear(tvShow.first_air_date) }}</span>
+              </div>
+            </article>
+          </div>
           }
-        </div>
-      } @else if (tvShowsError) {
-        <div class="text-center py-5">
-          <i class="bi bi-exclamation-circle fs-2"></i>
-          <p class="mt-3 mb-0">{{ tvShowsError }}</p>
         </div>
       } @else {
-        <div class="row g-4 flex-nowrap overflow-hidden">
-          @for (show of trendingTvShows; track show.id) {
-            <div class="col-6 col-md-4 col-lg-3">
-              <article class="movie-card">
-                <div class="movie-poster">
-                  @if (show.poster_path) {
-                    <img [src]="getTvShowPoster(show.poster_path)" [alt]="show.name + ' poster'" loading="lazy">
-                  } @else {
-                    <div class="poster-placeholder d-flex align-items-center justify-content-center h-100">
-                      <i class="bi bi-image fs-1"></i>
-                    </div>
-                  }
-                  <span class="movie-rating"><i class="bi bi-star-fill"></i>{{ show.vote_average | number:'1.1-1' }}</span>
-                </div>
-                <div class="movie-info">
-                  <h3>{{ show.name }}</h3>
-                  <span>
-                    @if (show.first_air_date) {
-                      {{ show.first_air_date | date:'yyyy' }}
-                    } @else {
-                      Release date unknown
-                    }
-                  </span>
-                </div>
-              </article>
-            </div>
-          }
-        </div>
+        <p class="empty-message text-center">No trending TV shows available</p>
       }
     </div>
   </section>

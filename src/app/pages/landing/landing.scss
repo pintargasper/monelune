@@ -1,3 +1,5 @@
+@use '../../shared/styles/media-section';
+
 .landing-page {
   overflow: hidden;
 }
@@ -169,128 +171,6 @@
 
   .hero-poster-right {
     transform: translateX(145px) rotate(16deg) scale(0.9);
-  }
-}
-
-.content-section {
-  padding: 40px 0;
-
-  &#trending {
-    padding-top: 0;
-  }
-}
-
-.tv-section {
-  background: var(--ml-background-secondary);
-}
-
-.section-header {
-  gap: 20px;
-}
-
-.section-title {
-  color: var(--ml-text);
-  font-size: clamp(28px, 4vw, 36px);
-  font-weight: 700;
-  letter-spacing: -1.2px;
-
-  span {
-    color: var(--ml-primary);
-  }
-}
-
-.section-description {
-  color: var(--ml-text-muted);
-  font-size: 14px;
-}
-
-.section-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  color: var(--ml-text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  transition: color 180ms ease;
-
-  &:hover {
-    color: var(--ml-primary);
-  }
-}
-
-.movie-card {
-  height: 100%;
-  transition: transform 200ms ease;
-
-  &:hover {
-    transform: translateY(-6px);
-
-    .movie-poster img {
-      transform: scale(1.05);
-    }
-  }
-}
-
-.movie-poster {
-  position: relative;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
-  border-radius: var(--ml-radius-md);
-  background: var(--ml-surface);
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 300ms ease;
-  }
-}
-
-.poster-placeholder {
-  width: 100%;
-  color: var(--ml-text-muted);
-  background: var(--ml-surface);
-}
-
-.movie-rating {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
-  background: var(--ml-overlay-dark);
-  border: 1px solid var(--ml-border);
-  border-radius: 8px;
-  color: var(--ml-text);
-  font-size: 11px;
-  font-weight: 700;
-  backdrop-filter: blur(8px);
-
-  i {
-    color: var(--ml-warning);
-    font-size: 10px;
-  }
-}
-
-.movie-info {
-  padding: 13px 2px 0;
-
-  h3 {
-    overflow: hidden;
-    margin: 0 0 4px;
-    color: var(--ml-text);
-    font-size: 15px;
-    font-weight: 650;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  span {
-    color: var(--ml-text-muted);
-    font-size: 12px;
   }
 }
 
@@ -611,10 +491,6 @@
   .library-card {
     max-width: 420px;
   }
-
-  .library-benefits {
-    align-items: center;
-  }
 }
 
 @media (max-width: 480px) {
@@ -664,28 +540,5 @@
     .hero-poster-right {
       transform: translateX(75px) rotate(16deg) scale(0.9);
     }
-  }
-
-  .section-header {
-    align-items: flex-start !important;
-  }
-
-  .section-link {
-    font-size: 12px;
-  }
-
-  .movie-info h3 {
-    font-size: 13px;
-  }
-
-  .movie-info span {
-    font-size: 11px;
-  }
-
-  .movie-rating {
-    top: 7px;
-    right: 7px;
-    padding: 4px 7px;
-    font-size: 10px;
   }
 }

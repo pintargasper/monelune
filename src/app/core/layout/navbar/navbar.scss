@@ -159,7 +159,7 @@
     padding: 20px 24px;
     background: var(--ml-background-secondary);
     border-bottom: 1px solid var(--ml-border);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 15px 35px var(--ml-shadow-dropdown);
 
     &.show {
       display: block;
