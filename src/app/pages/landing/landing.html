@@ -1,61 +1,203 @@
 <main class="landing-page">
-
   <section class="hero">
     <div class="container">
-
       <div class="hero-content">
+        <div class="hero-text">
+          <span class="hero-eyebrow"><i class="bi bi-stars"></i>YOUR CINEMATIC UNIVERSE</span>
+          <h1>Discover stories.<br>Find your <span>next favorite.</span></h1>
+          <p>Explore movies and TV shows, keep track of what you watch, and build your own cinematic universe</p>
 
-        <span class="eyebrow">
-          YOUR CINEMATIC UNIVERSE
-        </span>
+          <div class="hero-actions">
+            <a routerLink="/discover" class="btn btn-primary hero-button">Explore titles</a>
+            <a routerLink="/register" class="hero-secondary-button">Create your library</a>
+          </div>
+        </div>
 
-        <h1>
-          Every story
-          <span>starts here.</span>
-        </h1>
-
-        <p>
-          Discover movies and TV shows, explore new worlds
-          and keep all your favorite stories in one place.
-        </p>
-
-        <a href="#features" class="btn btn-primary">
-          Discover Monelune
-        </a>
-
+        <div class="hero-visual">
+          <div class="hero-posters">
+            @for (position of ['left', 'center', 'right']; track position; let i = $index) {
+              <div class="hero-poster" [class.hero-poster-left]="position === 'left'" [class.hero-poster-center]="position === 'center'" [class.hero-poster-right]="position === 'right'">
+                @if (trendingTvShows[i]?.poster_path) {
+                  <img [src]="getTvShowPoster(trendingTvShows[i].poster_path)" [alt]="trendingTvShows[i].name + ' poster'">
+                } @else {
+                  <div class="poster-placeholder d-flex align-items-center justify-content-center h-100">
+                    <i class="bi bi-film fs-1"></i>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
       </div>
-
     </div>
   </section>
 
-  <section id="features" class="features">
+  <section id="trending" class="content-section">
     <div class="container">
+      <div class="section-header d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <span class="section-eyebrow">WHAT'S POPULAR</span>
+          <h2 class="section-title mt-2 mb-1">Trending <span>Movies</span></h2>
+          <p class="section-description mb-0">Discover movies everyone's talking about</p>
+        </div>
+        <a routerLink="/movies" class="section-link">View all</a>
+      </div>
 
-      <h2>Everything you love about cinema.</h2>
+      @if (moviesLoading) {
+        <div class="row g-4 flex-nowrap overflow-hidden">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="movie-card">
+                <div class="movie-poster placeholder-glow">
+                  <span class="placeholder w-100 h-100"></span>
+                </div>
+                <div class="movie-info">
+                  <span class="placeholder col-8"></span>
+                  <span class="placeholder col-5 mt-2"></span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (moviesError) {
+        <div class="text-center py-5">
+          <i class="bi bi-exclamation-circle fs-2"></i>
+          <p class="mt-3 mb-0">{{ moviesError }}</p>
+        </div>
+      } @else {
+        <div class="row g-4 flex-nowrap overflow-hidden">
+          @for (movie of trendingMovies; track movie.id) {
+            <div class="col-6 col-md-4 col-lg-3">
+              <article class="movie-card">
+                <div class="movie-poster">
+                  @if (movie.poster_path) {
+                   <img [src]="getMoviePoster(movie.poster_path)" [alt]="movie.title + ' poster'" loading="lazy">
+                  } @else {
+                    <div class="poster-placeholder d-flex align-items-center justify-content-center h-100">
+                      <i class="bi bi-image fs-1"></i>
+                    </div>
+                  }
+                  <span class="movie-rating"><i class="bi bi-star-fill"></i>{{ movie.vote_average | number:'1.1-1' }}</span>
+                </div>
+                <div class="movie-info">
+                  <h3>{{ movie.title }}</h3>
+                  <span>
+                    @if (movie.release_date) {
+                      {{ movie.release_date | date:'yyyy' }}
+                    } @else {
+                      Release date unknown
+                    }
+                  </span>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="content-section tv-section">
+    <div class="container">
+      <div class="section-header d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <span class="section-eyebrow">WORTH THE WATCH</span>
+          <h2 class="section-title mt-2 mb-1">Trending <span>TV Shows</span></h2>
+          <p class="section-description mb-0">Stories that keep you coming back for more</p>
+        </div>
+        <a routerLink="/tv-shows" class="section-link">View all</a>
+      </div>
+
+      @if (tvShowsLoading) {
+        <div class="row g-4 flex-nowrap overflow-hidden">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="col-6 col-md-4 col-lg-3">
+              <div class="movie-card">
+                <div class="movie-poster placeholder-glow">
+                  <span class="placeholder w-100 h-100"></span>
+                </div>
+                <div class="movie-info">
+                  <span class="placeholder col-8"></span>
+                  <span class="placeholder col-5 mt-2"></span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (tvShowsError) {
+        <div class="text-center py-5">
+          <i class="bi bi-exclamation-circle fs-2"></i>
+          <p class="mt-3 mb-0">{{ tvShowsError }}</p>
+        </div>
+      } @else {
+        <div class="row g-4 flex-nowrap overflow-hidden">
+          @for (show of trendingTvShows; track show.id) {
+            <div class="col-6 col-md-4 col-lg-3">
+              <article class="movie-card">
+                <div class="movie-poster">
+                  @if (show.poster_path) {
+                    <img [src]="getTvShowPoster(show.poster_path)" [alt]="show.name + ' poster'" loading="lazy">
+                  } @else {
+                    <div class="poster-placeholder d-flex align-items-center justify-content-center h-100">
+                      <i class="bi bi-image fs-1"></i>
+                    </div>
+                  }
+                  <span class="movie-rating"><i class="bi bi-star-fill"></i>{{ show.vote_average | number:'1.1-1' }}</span>
+                </div>
+                <div class="movie-info">
+                  <h3>{{ show.name }}</h3>
+                  <span>
+                    @if (show.first_air_date) {
+                      {{ show.first_air_date | date:'yyyy' }}
+                    } @else {
+                      Release date unknown
+                    }
+                  </span>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="features content-section">
+    <div class="container">
+      <div class="section-header text-center mb-5">
+        <span class="section-eyebrow">MADE FOR MOVIE LOVERS</span>
+        <h2 class="section-title mt-2">Everything you need to enjoy <span>cinema</span></h2>
+        <p class="section-description">Your favorite stories, all in one place</p>
+      </div>
 
       <div class="row g-4">
-
         <div class="col-md-4">
           <div class="feature-card">
-            <i class="bi bi-compass"></i>
+            <div class="feature-icon">
+              <i class="bi bi-compass"></i>
+            </div>
             <h3>Discover</h3>
-            <p>Explore movies and TV shows from every genre.</p>
+            <p>Find your next favorite movie or TV show through trending titles and personalized exploration</p>
           </div>
         </div>
 
         <div class="col-md-4">
           <div class="feature-card">
-            <i class="bi bi-bookmark-heart"></i>
+            <div class="feature-icon">
+              <i class="bi bi-collection-play"></i>
+            </div>
             <h3>Organize</h3>
-            <p>Keep your favorite movies and shows together.</p>
+            <p>Keep all your favorite movies and shows organized in your own personal cinematic library</p>
           </div>
         </div>
 
         <div class="col-md-4">
           <div class="feature-card">
-            <i class="bi bi-stars"></i>
-            <h3>Experience</h3>
-            <p>Create your own personal cinematic universe.</p>
+            <div class="feature-icon">
+              <i class="bi bi-stars"></i>
+            </div>
+            <h3>Track</h3>
+            <p>Track what you've watched, save what you want to see, and keep your viewing journey up to date</p>
           </div>
         </div>
 
@@ -63,4 +205,69 @@
     </div>
   </section>
 
+  <section class="library-section content-section">
+    <div class="container">
+      <div class="library-content">
+        <div class="library-text">
+          <span class="section-eyebrow">YOUR SPACE. YOUR STORIES.</span>
+          <h2 class="section-title mt-2">A library that is <span>yours</span></h2>
+          <p class="section-description">
+            Create your own collection of movies and TV shows.
+            Save titles for later, keep track of what you've watched,
+            and build a library that reflects your taste.
+          </p>
+          <a routerLink="/register" class="btn btn-primary">Build your library</a>
+        </div>
+
+        <div class="library-card">
+          <div class="library-card-header">
+            <div>
+              <span class="library-card-label">YOUR COLLECTION</span>
+              <h3>My Library</h3>
+            </div>
+            <i class="bi bi-collection-play"></i>
+          </div>
+
+          <div class="library-stats">
+            <div>
+              <strong>{{ libraryStats.movies }}</strong>
+              <span>Movies</span>
+            </div>
+            <div>
+              <strong>{{ libraryStats.tvShows }}</strong>
+              <span>TV Shows</span>
+            </div>
+            <div>
+              <strong>{{ libraryStats.watched }}</strong>
+              <span>Watched</span>
+            </div>
+          </div>
+
+          <div class="library-progress">
+            <div class="d-flex justify-content-between mb-2">
+              <span>Collection progress</span>
+              <span>{{ libraryStats.progress }}%</span>
+            </div>
+            <div class="progress">
+              <div class="progress-bar" role="progressbar" [style.width.%]="libraryStats.progress" [attr.aria-valuenow]="libraryStats.progress" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section content-section">
+    <div class="container">
+      <div class="cta-content text-center">
+        <span class="section-eyebrow">START YOUR JOURNEY</span>
+        <h2 class="section-title mt-2">Your next favorite story <span>awaits</span></h2>
+        <p class="section-description">
+          Discover, collect, and keep track of the stories you love <br>
+          <u>Your cinematic universe starts here</u>
+        </p>
+        <a routerLink="/register" class="btn btn-primary cta-button">Get started for free</a>
+      </div>
+    </div>
+  </section>
 </main>

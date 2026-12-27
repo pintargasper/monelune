@@ -1,31 +1,44 @@
 :root {
-  // Backgrounds
   --ml-background: #181b27;
   --ml-background-secondary: #1e2231;
 
-  // Surfaces
   --ml-surface: #242838;
   --ml-surface-elevated: #30364a;
 
-  // Brand colors
   --ml-primary: #9b7aff;
   --ml-primary-hover: #8662f0;
   --ml-primary-soft: rgba(155, 122, 255, 0.14);
 
-  // Text
+  --ml-text-white: #ffffff;
+
   --ml-text: #f1f2f7;
   --ml-text-secondary: #c0c4d2;
   --ml-text-muted: #9298ad;
 
-  // Borders
   --ml-border: rgba(255, 255, 255, 0.08);
+  --ml-shadow: rgba(0, 0, 0, 0.3);
+  --ml-warning: #ffc857;
 
-  // Effects
   --ml-radius-sm: 8px;
   --ml-radius-md: 12px;
   --ml-radius-lg: 18px;
 
   --ml-transition: 180ms ease;
+
+  --ml-primary-glow: rgba(155, 122, 255, 0.13);
+  --ml-primary-glow-soft: rgba(155, 122, 255, 0.04);
+  --ml-primary-border: rgba(155, 122, 255, 0.18);
+  --ml-primary-border-hover: rgba(155, 122, 255, 0.35);
+  --ml-primary-glow-strong: rgba(155, 122, 255, 0.15);
+
+  --ml-border-strong: rgba(255, 255, 255, 0.14);
+  --ml-overlay: rgba(10, 12, 22, 0.35);
+  --ml-overlay-dark: rgba(24, 27, 39, 0.9);
+
+  --ml-shadow: rgba(0, 0, 0, 0.4);
+  --ml-shadow-soft: rgba(0, 0, 0, 0.2);
+
+  --ml-warning: #ffc857;
 }
 
 * {
@@ -40,17 +53,9 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-
   background-color: var(--ml-background);
   color: var(--ml-text);
-
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -79,11 +84,10 @@ img {
 }
 
 ::selection {
-  color: #ffffff;
+  color: var(--ml-text-white);
   background: var(--ml-primary);
 }
 
-// Scrollbar
 ::-webkit-scrollbar {
   width: 9px;
 }
@@ -101,7 +105,6 @@ img {
   background: var(--ml-primary);
 }
 
-// Bootstrap adjustments
 .btn-primary {
   --bs-btn-bg: var(--ml-primary);
   --bs-btn-border-color: var(--ml-primary);
@@ -110,7 +113,7 @@ img {
   --bs-btn-active-bg: var(--ml-primary-hover);
   --bs-btn-active-border-color: var(--ml-primary-hover);
 
-  color: #ffffff;
+  color: var(--ml-text-white);
   font-weight: 600;
 }
 
