@@ -1,0 +1,34 @@
+package com.gasperpintar.monelune.core.controller;
+
+import com.gasperpintar.monelune.core.model.Tmdb;
+import com.gasperpintar.monelune.core.service.TmdbService;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/core/media")
+public class TmdbController {
+
+    private final TmdbService tmdbService;
+
+    public TmdbController(TmdbService tmdbService) {
+        this.tmdbService = tmdbService;
+    }
+
+    @GetMapping("/home")
+    public Tmdb.HomePageResponse getHomePage() {
+        return tmdbService.getHomePage();
+    }
+
+    @GetMapping("/movie")
+    public Tmdb.MediaPageResponse getMovies() {
+        return tmdbService.getMoviePage();
+    }
+
+    @GetMapping("/tv")
+    public Tmdb.MediaPageResponse getTvShows() {
+        return tmdbService.getTvPage();
+    }
+}
