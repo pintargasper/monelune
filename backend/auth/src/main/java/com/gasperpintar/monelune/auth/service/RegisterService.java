@@ -2,7 +2,9 @@ package com.gasperpintar.monelune.auth.service;
 
 import com.gasperpintar.monelune.auth.entity.Role;
 import com.gasperpintar.monelune.auth.entity.User;
+import com.gasperpintar.monelune.auth.exception.ApiException;
 import com.gasperpintar.monelune.auth.model.request.RegisterRequest;
+import com.gasperpintar.monelune.auth.model.response.ApiErrorCode;
 import com.gasperpintar.monelune.auth.model.response.UserResponse;
 import com.gasperpintar.monelune.auth.repository.RoleRepository;
 import com.gasperpintar.monelune.auth.repository.UserRepository;
@@ -11,7 +13,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -36,9 +37,9 @@ public class RegisterService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         String password = request.password();
 
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must not exceed 72 bytes.");
-        if (userRepository.existsByUsername(username)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already taken.");
-        if (userRepository.existsByEmail(email)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered.");
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) throw new ApiException(HttpStatus.BAD_REQUEST, ApiErrorCode.AUTH_VALIDATION_FAILED, "Password must not exceed 72 bytes.");
+        if (userRepository.existsByUsername(username)) throw new ApiException(HttpStatus.CONFLICT, ApiErrorCode.AUTH_USERNAME_ALREADY_EXISTS, "Username is already taken.");
+        if (userRepository.existsByEmail(email)) throw new ApiException(HttpStatus.CONFLICT, ApiErrorCode.AUTH_EMAIL_ALREADY_EXISTS, "Email is already registered.");
 
         Role role = roleRepository.findByName("USER").orElseThrow(() -> new IllegalStateException("Default USER role not found."));
         String passwordHash = passwordEncoder.encode(password);

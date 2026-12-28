@@ -1,5 +1,6 @@
 package com.gasperpintar.monelune.auth.exception;
 
+import com.gasperpintar.monelune.auth.model.response.ApiErrorCode;
 import com.gasperpintar.monelune.auth.model.response.ApiErrorResponse;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.util.Map;
@@ -27,15 +27,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             @NonNull HttpStatusCode status,
             @NonNull WebRequest request
     ) {
-        Map<String, String> fieldErrors = exception.getBindingResult()
-                .getFieldErrors()
-                .stream()
+        Map<String, String> fieldErrors = exception.getBindingResult().getFieldErrors().stream()
                 .collect(Collectors.toMap(FieldError::getField,
                         error -> error.getDefaultMessage() != null ? error.getDefaultMessage() : "Invalid value.",
                         (existing, replacement) -> existing
                 ));
 
-        ApiErrorResponse response = new ApiErrorResponse(status.value(), "VALIDATION_ERROR", "Request validation failed.", fieldErrors);
+        ApiErrorResponse response = new ApiErrorResponse(status.value(), ApiErrorCode.AUTH_VALIDATION_FAILED, "Request validation failed.", fieldErrors);
         return handleExceptionInternal(exception, response, headers, status, request);
     }
 
@@ -51,19 +49,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(response, headers, status);
     }
 
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<ApiErrorResponse> handleResponseStatusException(@NonNull ResponseStatusException exception) {
-        HttpStatusCode status = exception.getStatusCode();
-        String message = exception.getReason() != null ? exception.getReason() : "Request could not be completed.";
-        ApiErrorResponse response = new ApiErrorResponse(status.value(), resolveErrorCode(status), message, Map.of());
-        return ResponseEntity.status(status).body(response);
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ApiErrorResponse> handleApiException(@NonNull ApiException exception) {
+        ApiErrorResponse response = new ApiErrorResponse(exception.getStatus().value(), exception.getCode(), exception.getMessage(), Map.of());
+        return ResponseEntity.status(exception.getStatus()).body(response);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(Exception exception) {
         ApiErrorResponse response = new ApiErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "INTERNAL_SERVER_ERROR",
+                ApiErrorCode.INTERNAL_ERROR,
                 "An unexpected error occurred.",
                 Map.of()
         );
@@ -75,8 +71,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ApiErrorResponse(status.value(), resolveErrorCode(status), message, Map.of());
     }
 
-    private @NonNull String resolveErrorCode(@NonNull HttpStatusCode status) {
+    private @NonNull ApiErrorCode resolveErrorCode(@NonNull HttpStatusCode status) {
         HttpStatus httpStatus = HttpStatus.resolve(status.value());
-        return httpStatus != null ? httpStatus.name() : "HTTP_ERROR";
+        if (httpStatus == null) return ApiErrorCode.HTTP_ERROR;
+        return switch (httpStatus) {
+            case UNAUTHORIZED -> ApiErrorCode.AUTH_UNAUTHORIZED;
+            case FORBIDDEN -> ApiErrorCode.AUTH_FORBIDDEN;
+            case NOT_FOUND -> ApiErrorCode.AUTH_NOT_FOUND;
+            case CONFLICT -> ApiErrorCode.AUTH_CONFLICT;
+            case TOO_MANY_REQUESTS -> ApiErrorCode.AUTH_RATE_LIMITED;
+            case INTERNAL_SERVER_ERROR -> ApiErrorCode.INTERNAL_ERROR;
+            default -> ApiErrorCode.HTTP_ERROR;
+        };
     }
 }

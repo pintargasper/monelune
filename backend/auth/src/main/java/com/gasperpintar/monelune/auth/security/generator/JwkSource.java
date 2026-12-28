@@ -31,6 +31,6 @@ public class JwkSource implements JWKSource<SecurityContext> {
         KeyPair keyPair = KeyGenerator.generateRsaKey();
         RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
         RSAPrivateKey privateKey = (RSAPrivateKey) keyPair.getPrivate();
-        return new RSAKey.Builder(publicKey).privateKey(privateKey).keyID("springforge-auth").build();
+        return new RSAKey.Builder(publicKey).privateKey(privateKey).keyID("monelune-auth").build();
     }
 }

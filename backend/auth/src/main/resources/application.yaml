@@ -24,6 +24,11 @@ spring:
     password: password
 
 security:
+  cors:
+    allowed-origins: http://localhost:4200
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: Content-Type,Accept,Authorization,X-XSRF-TOKEN,X-CSRF-TOKEN
+
   jwt:
     key-id: monelune-auth
     issuer: http://localhost:8082
@@ -36,7 +41,7 @@ security:
     absolute-expiration-days: 30
     cleanup-retention-days: 10
     cookie-name: REFRESH
-    cookie-secure: true
+    cookie-secure: false
     cookie-same-site: Strict
 
   rate-limit:

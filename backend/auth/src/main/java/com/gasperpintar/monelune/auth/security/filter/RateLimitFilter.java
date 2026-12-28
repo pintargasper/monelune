@@ -1,5 +1,6 @@
 package com.gasperpintar.monelune.auth.security.filter;
 
+import com.gasperpintar.monelune.auth.model.response.ApiErrorCode;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.gasperpintar.monelune.auth.model.response.ApiErrorResponse;
 import com.gasperpintar.monelune.auth.security.config.RateLimitConfig;
@@ -97,7 +98,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         response.setHeader("X-Rate-Limit-Remaining", "0");
 
-        ApiErrorResponse apiErrorResponse = new ApiErrorResponse(HttpStatus.TOO_MANY_REQUESTS.value(), "TOO_MANY_REQUESTS", policy.errorMessage(), Map.of());
+        ApiErrorResponse apiErrorResponse = new ApiErrorResponse(HttpStatus.TOO_MANY_REQUESTS.value(), ApiErrorCode.AUTH_RATE_LIMITED, policy.errorMessage(), Map.of());
         objectMapper.writeValue(response.getWriter(), apiErrorResponse);
     }
 

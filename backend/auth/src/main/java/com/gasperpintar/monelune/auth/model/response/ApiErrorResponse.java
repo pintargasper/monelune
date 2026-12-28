@@ -4,7 +4,7 @@ import java.util.Map;
 
 public record ApiErrorResponse(
         int status,
-        String error,
+        ApiErrorCode code,
         String message,
         Map<String, String> fieldErrors
 ) {

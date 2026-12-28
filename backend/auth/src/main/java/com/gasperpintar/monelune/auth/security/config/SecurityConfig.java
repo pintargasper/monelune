@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -36,6 +37,12 @@ public class SecurityConfig {
     @Value("${security.jwt.issuer}")
     private String issuer;
 
+    @Value("${security.refresh-token.cookie-secure}")
+    private boolean cookieSecure;
+
+    @Value("${security.refresh-token.cookie-same-site}")
+    private String cookieSameSite;
+
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
     private final RateLimitFilter rateLimitFilter;
     private final JsonAuthenticationEntryPoint authenticationEntryPoint;
@@ -58,6 +65,7 @@ public class SecurityConfig {
         CsrfTokenRequestAttributeHandler csrfTokenRequestHandler = new CsrfTokenRequestAttributeHandler();
         csrfTokenRequestHandler.setCsrfRequestAttributeName(null);
         return httpSecurity
+                .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository).csrfTokenRequestHandler(csrfTokenRequestHandler))
                 .addFilterBefore(rateLimitFilter, CsrfFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -111,7 +119,7 @@ public class SecurityConfig {
     @Bean
     public CookieCsrfTokenRepository csrfTokenRepository() {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        repository.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Strict").path("/"));
+        repository.setCookieCustomizer(cookie -> cookie.secure(cookieSecure).sameSite(cookieSameSite).path("/"));
         return repository;
     }
 }

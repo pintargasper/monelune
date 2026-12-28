@@ -3,7 +3,9 @@ package com.gasperpintar.monelune.auth.service;
 import com.gasperpintar.monelune.auth.entity.RefreshToken;
 import com.gasperpintar.monelune.auth.entity.Role;
 import com.gasperpintar.monelune.auth.entity.User;
+import com.gasperpintar.monelune.auth.exception.ApiException;
 import com.gasperpintar.monelune.auth.model.request.LoginRequest;
+import com.gasperpintar.monelune.auth.model.response.ApiErrorCode;
 import com.gasperpintar.monelune.auth.model.response.AuthResponse;
 import com.gasperpintar.monelune.auth.model.response.UserResponse;
 import com.gasperpintar.monelune.auth.model.result.LoginResult;
@@ -169,11 +171,11 @@ public class LoginService {
         }
     }
 
-    private @NonNull ResponseStatusException invalidCredentials() {
-        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password.");
+    private @NonNull ApiException invalidCredentials() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, ApiErrorCode.AUTH_INVALID_CREDENTIALS, "Invalid username or password.");
     }
 
-    private @NonNull ResponseStatusException invalidRefreshToken() {
-        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token.");
+    private @NonNull ApiException invalidRefreshToken() {
+        return new ApiException(HttpStatus.UNAUTHORIZED, ApiErrorCode.AUTH_INVALID_REFRESH_TOKEN, "Invalid refresh token.");
     }
 }

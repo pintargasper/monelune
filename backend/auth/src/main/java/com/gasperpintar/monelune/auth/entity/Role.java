@@ -15,7 +15,7 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "roles",
-        schema = "springforge_auth",
+        schema = "monelune_auth",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_roles_name", columnNames = "name")
         }

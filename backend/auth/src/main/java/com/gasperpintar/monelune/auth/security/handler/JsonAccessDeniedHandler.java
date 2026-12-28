@@ -1,5 +1,6 @@
 package com.gasperpintar.monelune.auth.security.handler;
 
+import com.gasperpintar.monelune.auth.model.response.ApiErrorCode;
 import com.gasperpintar.monelune.auth.model.response.ApiErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,13 +30,7 @@ public class JsonAccessDeniedHandler implements AccessDeniedHandler {
             @NonNull HttpServletResponse response,
             @NonNull AccessDeniedException exception
     ) throws IOException {
-        ApiErrorResponse errorResponse = new ApiErrorResponse(
-                HttpServletResponse.SC_FORBIDDEN,
-                "FORBIDDEN",
-                "You do not have permission to access this resource.",
-                Map.of()
-        );
-
+        ApiErrorResponse errorResponse = new ApiErrorResponse(HttpServletResponse.SC_FORBIDDEN, ApiErrorCode.AUTH_FORBIDDEN, "You do not have permission to access this resource.", Map.of());
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());

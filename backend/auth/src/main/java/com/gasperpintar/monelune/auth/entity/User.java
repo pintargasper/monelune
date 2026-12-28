@@ -19,7 +19,7 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "users",
-        schema = "springforge_auth",
+        schema = "monelune_auth",
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_users_username",
@@ -52,7 +52,7 @@ public class User {
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_roles",
-            schema = "springforge_auth",
+            schema = "monelune_auth",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"),
             uniqueConstraints = {
