@@ -1,0 +1,217 @@
+<main class="auth-page d-flex align-items-center justify-content-center">
+  <div class="auth-background">
+    <div class="auth-glow auth-glow-left"></div>
+    <div class="auth-glow auth-glow-right"></div>
+  </div>
+
+  <div class="container position-relative">
+    <div class="auth-card row g-0 mx-auto overflow-hidden">
+
+      <section class="auth-content col-md-5 d-flex flex-column justify-content-center p-4">
+        <div class="brand-icon mb-3">
+          <i class="bi bi-camera-reels-fill"></i>
+        </div>
+        <span class="auth-eyebrow">YOUR CINEMATIC UNIVERSE</span>
+
+        <h1 class="my-2">Your story<span>starts here</span></h1>
+        <p class="auth-description mb-3">Create your account and start building your personal cinematic library</p>
+
+        <div class="auth-features d-flex flex-column gap-2">
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-collection-play"></i>
+            <span>Discover movies and TV shows</span>
+          </div>
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-bookmark-heart"></i>
+            <span>Build your personal library</span>
+          </div>
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-stars"></i>
+            <span>Explore a world of entertainment</span>
+          </div>
+        </div>
+        <div class="auth-content-footer d-flex align-items-center gap-2 mt-4">
+          <i class="bi bi-shield-check"></i>
+          <span>Your cinematic experience starts here</span>
+        </div>
+      </section>
+
+      <section class="auth-form-section col-md-7 d-flex flex-column justify-content-center p-4">
+        <div class="auth-header mb-3">
+          <span class="auth-eyebrow">JOIN MONELUNE</span>
+          <h2 class="my-2">Create your <span>account</span></h2>
+          <p class="mb-0">Fill in your details to get started</p>
+        </div>
+
+        @if (isSuccess()) {
+          <div class="registration-success" role="status">
+            <i class="bi bi-check-circle-fill"></i>
+            <h3>Registration complete!</h3>
+            <p>{{ formMessage() }}</p>
+            <button routerLink="/login" class="btn btn-primary auth-submit w-100">Continue to sign in</button>
+          </div>
+        } @else {
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+            <div class="form-group mb-2">
+            <label for="username" class="form-label">Username</label>
+            <div class="input-wrapper" [class.input-invalid]="username.invalid && (username.touched || submitted)">
+              <i class="bi bi-person input-icon"></i>
+              <input
+                id="username"
+                type="text"
+                class="form-control"
+                placeholder="Choose a username"
+                formControlName="username"
+                autocomplete="username"
+                [attr.aria-invalid]="username.invalid && (username.touched || submitted)"
+                aria-describedby="username-error"
+              />
+            </div>
+            <div class="form-error-slot">
+              @if (username.invalid && (username.touched || submitted)) {
+                <small class="form-error" id="username-error">
+                  @if (username.hasError('required')) {
+                    Username is required
+                  } @else if (username.hasError('minlength')) {
+                    Username must contain at least 3 characters
+                  } @else if (username.hasError('maxlength')) {
+                    Username cannot exceed 50 characters
+                  } @else if (username.hasError('pattern')) {
+                    Only letters, numbers, dots, underscores and hyphens are allowed
+                  } @else if (username.hasError('server')) {
+                    {{ username.getError('server') }}
+                  }
+                </small>
+              }
+            </div>
+          </div>
+
+            <div class="form-group mb-2">
+              <label for="email" class="form-label">Email address</label>
+              <div class="input-wrapper" [class.input-invalid]="email.invalid && (email.touched || submitted)">
+                <i class="bi bi-envelope input-icon"></i>
+                <input
+                  id="email"
+                  type="email"
+                  class="form-control"
+                  placeholder="Enter your email address"
+                  formControlName="email"
+                  autocomplete="email"
+                  [attr.aria-invalid]="email.invalid && (email.touched || submitted)"
+                  aria-describedby="email-error"
+                />
+              </div>
+              <div class="form-error-slot">
+                @if (email.invalid && (email.touched || submitted)) {
+                  <small class="form-error" id="email-error">
+                    @if (email.hasError('required')) {
+                      Email address is required
+                    } @else if (email.hasError('email')) {
+                      Please enter a valid email address
+                    } @else if (email.hasError('maxlength')) {
+                      Email cannot exceed 255 characters
+                    } @else if (email.hasError('server')) {
+                      {{ email.getError('server') }}
+                    }
+                  </small>
+                }
+              </div>
+            </div>
+
+            <div class="form-group mb-2">
+              <label for="password" class="form-label">Password</label>
+              <div class="input-wrapper" [class.input-invalid]="password.invalid && (password.touched || submitted)">
+                <i class="bi bi-lock input-icon"></i>
+                <input
+                  id="password"
+                  [type]="passwordVisible ? 'text' : 'password'"
+                  class="form-control"
+                  placeholder="Create a password"
+                  formControlName="password"
+                  autocomplete="new-password"
+                  [attr.aria-invalid]="password.invalid && (password.touched || submitted)"
+                  aria-describedby="password-error"
+                />
+
+                <button type="button" class="password-toggle" (click)="togglePasswordVisibility()" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'">
+                  <i class="bi" [class.bi-eye]="!passwordVisible" [class.bi-eye-slash]="passwordVisible"></i>
+                </button>
+              </div>
+
+              <div class="form-error-slot">
+                @if (password.invalid && (password.touched || submitted)) {
+                  <small class="form-error" id="password-error">
+                    @if (password.hasError('required')) {
+                      Password is required
+                    } @else if (password.hasError('minlength')) {
+                      Password must contain at least 12 characters
+                    } @else if (password.hasError('maxlength')) {
+                      Password cannot exceed 72 UTF-8 bytes
+                    } @else if (password.hasError('server')) {
+                      {{ password.getError('server') }}
+                    }
+                  </small>
+                }
+              </div>
+            </div>
+
+            <div class="form-group mb-2">
+              <label for="confirmPassword" class="form-label">Confirm password</label>
+
+              <div class="input-wrapper" [class.input-invalid]="(confirmPassword.invalid || registerForm.hasError('passwordMismatch')) && (confirmPassword.touched || submitted)">
+                <i class="bi bi-lock-fill input-icon"></i>
+                <input
+                  id="confirmPassword"
+                  [type]="confirmPasswordVisible ? 'text' : 'password'"
+                  class="form-control"
+                  placeholder="Confirm your password"
+                  formControlName="confirmPassword"
+                  autocomplete="new-password"
+                  [attr.aria-invalid]="(confirmPassword.invalid || registerForm.hasError('passwordMismatch')) && (confirmPassword.touched || submitted)"
+                  aria-describedby="confirm-password-error"
+                />
+                <button type="button" class="password-toggle" (click)="toggleConfirmPasswordVisibility()" [attr.aria-label]="confirmPasswordVisible ? 'Hide password' : 'Show password'">
+                  <i class="bi" [class.bi-eye]="!confirmPasswordVisible" [class.bi-eye-slash]="confirmPasswordVisible"></i>
+                </button>
+              </div>
+
+              <div class="form-error-slot">
+                @if ((confirmPassword.touched || submitted) && (confirmPassword.hasError('required') || registerForm.hasError('passwordMismatch')) ) {
+                  <small class="form-error" id="confirm-password-error">
+                    @if (confirmPassword.hasError('required')) {
+                      Please confirm your password
+                    } @else {
+                      Passwords do not match
+                    }
+                  </small>
+                }
+              </div>
+            </div>
+
+            <div class="form-message-slot">
+              @if (formMessage(); as message) {
+                <div class="form-message d-flex align-items-start gap-2" role="alert" aria-live="assertive">
+                  <i class="bi bi-exclamation-circle"></i>
+                  <span>{{ message }}</span>
+                </div>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit w-100 d-flex align-items-center justify-content-center gap-2" [disabled]="isLoading()">
+              @if (isLoading()) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                Creating account...
+              } @else {
+                Create account
+              }
+            </button>
+          </form>
+        }
+
+        <div class="auth-footer text-center mt-3">
+          <p class="mb-0">Already have an account?<a routerLink="/login" class="text-link"> Sign in</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>

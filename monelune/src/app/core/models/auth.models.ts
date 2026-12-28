@@ -3,6 +3,12 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+}
+
 export interface UserResponse {
   id: string;
   username: string;
@@ -47,7 +53,7 @@ export interface ApiErrorResponse {
 }
 
 export const AUTH_ERROR_MESSAGES: Record<ApiErrorCode, string> = {
-  AUTH_INVALID_CREDENTIALS: 'Invalid email or username or password',
+  AUTH_INVALID_CREDENTIALS: 'Invalid email/username or password',
   AUTH_INVALID_REFRESH_TOKEN: 'Your session has expired. Please sign in again',
   AUTH_USERNAME_ALREADY_EXISTS: 'This username is already taken',
   AUTH_EMAIL_ALREADY_EXISTS: 'An account with this email already exists',

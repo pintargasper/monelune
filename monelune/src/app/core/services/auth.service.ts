@@ -1,15 +1,13 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable, finalize, map, switchMap, tap } from 'rxjs';
-
+import { BehaviorSubject, Observable, finalize, switchMap, tap } from 'rxjs';
 import { API_CONFIG } from '../config/api.config';
-import { AuthResponse, CsrfTokenResponse, LoginRequest, UserResponse } from '../models/auth.models';
+import { AuthResponse, CsrfTokenResponse, LoginRequest, RegisterRequest, UserResponse, } from '../models/auth.models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-
   private readonly http: HttpClient = inject(HttpClient);
   private readonly authUrl: string = API_CONFIG.authUrl;
   private readonly currentUserSubject: BehaviorSubject<UserResponse | null> = new BehaviorSubject<UserResponse | null>(null);
@@ -46,9 +44,20 @@ export class AuthService {
         this.http.post<AuthResponse>(`${this.authUrl}/refresh`, {}, {
           headers: this.createCsrfHeaders(csrfToken),
           withCredentials: true,
-        })
+        }),
       ),
       tap((response: AuthResponse): void => this.setAuthentication(response)),
+    );
+  }
+
+  register(request: RegisterRequest): Observable<UserResponse> {
+    return this.getCsrfToken().pipe(
+      switchMap((csrfToken: CsrfTokenResponse): Observable<UserResponse> =>
+        this.http.post<UserResponse>(`${this.authUrl}/register`, request, {
+          headers: this.createCsrfHeaders(csrfToken),
+          withCredentials: true,
+        }),
+      ),
     );
   }
 
@@ -58,7 +67,7 @@ export class AuthService {
         this.http.post<void>(`${this.authUrl}/logout`, {}, {
           headers: this.createCsrfHeaders(csrfToken),
           withCredentials: true,
-        })
+        }),
       ),
       finalize((): void => this.clearAuthentication()),
     );
