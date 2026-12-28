@@ -3,8 +3,8 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../enviroments/environment';
-import { ITmdbMovie, ITmdbTvShow, ITmdbResponse, ITmdbGenresResponse } from '../models/TmdbResponse';
-import { IMediaItem, MediaData, MediaType } from '../models/MediaResponse';
+import { ITmdbMovie, ITmdbTvShow, ITmdbResponse, ITmdbGenresResponse } from '../models/tmdb.models';
+import { IMediaItem, MediaData, MediaType } from '../models/media.models';
 
 interface IMediaResponse<T> {
   featured: ITmdbResponse<T>;

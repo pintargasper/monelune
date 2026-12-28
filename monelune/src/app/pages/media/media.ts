@@ -4,7 +4,7 @@ import { ActivatedRoute, Data, RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
 
 import { MEDIA_CONFIG, IMediaConfig } from './media.config';
-import { IMediaItem, MediaData, MediaStatus, MediaType } from '../../core/models/MediaResponse';
+import { IMediaItem, MediaData, MediaStatus, MediaType } from '../../core/models/media.models';
 
 @Component({
   selector: 'app-media',

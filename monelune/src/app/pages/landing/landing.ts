@@ -3,7 +3,7 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { TmdbService } from '../../core/services/tmdb.service';
-import { ITmdbMovie, ITmdbResponse, ITmdbTvShow } from '../../core/models/TmdbResponse';
+import { ITmdbMovie, ITmdbResponse, ITmdbTvShow } from '../../core/models/tmdb.models';
 
 interface ILibraryStats {
   movies: number;

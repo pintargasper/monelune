@@ -2,11 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SignIn } from './sign-in';
 
-describe('SignIn', () => {
+describe('SignIn', (): void => {
   let component: SignIn;
   let fixture: ComponentFixture<SignIn>;
 
-  beforeEach(async () => {
+  beforeEach(async (): Promise<void> => {
     await TestBed.configureTestingModule({
       imports: [SignIn],
     }).compileComponents();
@@ -16,7 +16,7 @@ describe('SignIn', () => {
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  it('should create', (): void => {
     expect(component).toBeTruthy();
   });
 });

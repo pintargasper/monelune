@@ -1,4 +1,4 @@
-import { MediaType } from '../../core/models/MediaResponse';
+import { MediaType } from '../../core/models/media.models';
 
 export interface IMediaConfig {
   pageTitle: string;

@@ -128,47 +128,9 @@
   }
 }
 
-.google-button {
-  min-height: 42px;
-  border: 1px solid var(--ml-border-strong);
-  border-radius: var(--ml-radius-sm);
-  background: var(--ml-background-secondary);
-  color: var(--ml-text);
-  font-size: 11px;
-  font-weight: 600;
-  transition: var(--ml-transition);
-
-  &:hover {
-    border-color: var(--ml-primary-border-hover);
-    background: var(--ml-surface-elevated);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--ml-focus-ring);
-  }
-}
-
 .google-icon {
   width: 17px;
   height: 17px;
-}
-
-.auth-divider {
-  margin-top: 15px !important;
-  margin-bottom: 15px !important;
-
-  span {
-    height: 1px;
-    background: var(--ml-border);
-  }
-
-  small {
-    color: var(--ml-text-muted);
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 1.3px;
-  }
 }
 
 .form-group {
