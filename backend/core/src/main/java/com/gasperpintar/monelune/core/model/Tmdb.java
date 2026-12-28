@@ -8,6 +8,13 @@ import java.util.List;
 
 public class Tmdb {
 
+    public enum AvailabilityStatus {
+        IN_CINEMAS,
+        COMING_SOON,
+        AIRING_TODAY,
+        AIRING_SOON
+    }
+
     public record HomePageResponse(
             List<MediaItemResponse> trendingMovies,
             List<MediaItemResponse> trendingTvShows
@@ -37,6 +44,7 @@ public class Tmdb {
             Double popularity,
             Boolean adult,
             Boolean video,
+            AvailabilityStatus availabilityStatus,
             List<Integer> genreIds
     ) {}
 

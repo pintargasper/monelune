@@ -6,13 +6,23 @@ export interface IAuthEndpoints {
   csrf: string;
 }
 
+export interface IMediaEndpoints {
+  home: string;
+  movie: string;
+  tv: string;
+}
+
 interface IApiConfig {
   authUrl: string;
+  coreUrl: string;
   auth: IAuthEndpoints;
+  media: IMediaEndpoints;
+  imageBaseUrl: string;
 }
 
 export const API_CONFIG: IApiConfig = {
   authUrl: 'http://localhost:8082/api/v1/auth',
+  coreUrl: 'http://localhost:8081/api/v1/core',
 
   auth: {
     login: '/login',
@@ -21,4 +31,11 @@ export const API_CONFIG: IApiConfig = {
     logout: '/logout',
     csrf: '/csrf',
   },
+
+  media: {
+    home: '/media/home',
+    movie: '/media/movie',
+    tv: '/media/tv',
+  },
+  imageBaseUrl: 'https://image.tmdb.org/t/p',
 };

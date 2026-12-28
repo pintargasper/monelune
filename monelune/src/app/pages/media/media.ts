@@ -2,9 +2,9 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Data, RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
-
+import { MediaDisplayStatus, MediaStatusService } from '../../core/services/media-status.service';
 import { MEDIA_CONFIG, IMediaConfig } from './media.config';
-import { IMediaItem, MediaData, MediaStatus, MediaType } from '../../core/models/media.models';
+import { IMediaItem, MediaData, MediaType } from '../../core/models/media.models';
 
 @Component({
   selector: 'app-media',
@@ -16,23 +16,19 @@ import { IMediaItem, MediaData, MediaStatus, MediaType } from '../../core/models
 export class Media implements OnInit {
 
   readonly tmdbService: TmdbService = inject(TmdbService);
+  readonly mediaStatusService: MediaStatusService = inject(MediaStatusService);
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   mediaType: MediaType = 'movie';
   config: IMediaConfig = MEDIA_CONFIG.movie;
   featured: IMediaItem | null = null;
-
   trending: IMediaItem[] = [];
   current: IMediaItem[] = [];
   upcoming: IMediaItem[] = [];
   topRated: IMediaItem[] = [];
-
   genres: MediaData['genres'] = [];
-
   featuredBackdrop: string = '';
-  currentIds: Set<number> = new Set<number>();
-  upcomingIds: Set<number> = new Set<number>();
   loading: boolean = true;
 
   ngOnInit(): void {
@@ -54,19 +50,14 @@ export class Media implements OnInit {
     this.upcoming = [];
     this.topRated = [];
     this.genres = [];
-    this.currentIds.clear();
-    this.upcomingIds.clear();
-
     this.tmdbService.getMediaPage(this.mediaType).subscribe({
       next: (response: MediaData): void => {
         this.featured = response.featured;
-        this.trending = response.trending;
-        this.current = response.current;
-        this.upcoming = response.upcoming;
-        this.topRated = response.topRated;
-        this.genres = response.genres;
-        this.currentIds = new Set(this.current.map((item: IMediaItem): number => item.id));
-        this.upcomingIds = new Set(this.upcoming.map((item: IMediaItem): number => item.id));
+        this.trending = response.trending ?? [];
+        this.current = response.current ?? [];
+        this.upcoming = response.upcoming ?? [];
+        this.topRated = response.topRated ?? [];
+        this.genres = response.genres ?? [];
         this.setFeaturedBackdrop();
         this.loading = false;
         this.cdr.markForCheck();
@@ -87,14 +78,11 @@ export class Media implements OnInit {
     this.featuredBackdrop = `url("${imageUrl}")`;
   }
 
-  getMediaStatus(item: IMediaItem): MediaStatus {
-    if (this.mediaType === 'tv' && this.upcomingIds.has(item.id)) return 'upcoming';
-    if (this.currentIds.has(item.id)) return 'current';
-    if (this.upcomingIds.has(item.id)) return 'upcoming';
-    return null;
+  getMediaStatus(item: IMediaItem): MediaDisplayStatus {
+    return this.mediaStatusService.getStatus(item.availabilityStatus);
   }
 
-  getYear(date: string): string {
+  getYear(date: string | null | undefined): string {
     return date ? date.substring(0, 4) : 'N/A';
   }
 }
