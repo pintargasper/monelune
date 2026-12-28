@@ -45,3 +45,18 @@ export interface ApiErrorResponse {
   message: string;
   fieldErrors: Record<string, string>;
 }
+
+export const AUTH_ERROR_MESSAGES: Record<ApiErrorCode, string> = {
+  AUTH_INVALID_CREDENTIALS: 'Invalid email or username or password',
+  AUTH_INVALID_REFRESH_TOKEN: 'Your session has expired. Please sign in again',
+  AUTH_USERNAME_ALREADY_EXISTS: 'This username is already taken',
+  AUTH_EMAIL_ALREADY_EXISTS: 'An account with this email already exists',
+  AUTH_VALIDATION_FAILED: 'Please check the entered information',
+  AUTH_UNAUTHORIZED: 'You must be signed in to access this resource',
+  AUTH_FORBIDDEN: 'You do not have permission to perform this action',
+  AUTH_NOT_FOUND: 'The requested resource could not be found',
+  AUTH_CONFLICT: 'This action conflicts with the current state',
+  AUTH_RATE_LIMITED: 'Too many login attempts. Please try again later',
+  INTERNAL_ERROR: 'Something went wrong. Please try again later',
+  HTTP_ERROR: 'An unexpected error occurred. Please try again',
+};

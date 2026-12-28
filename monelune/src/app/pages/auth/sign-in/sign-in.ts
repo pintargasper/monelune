@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-
+import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { ApiErrorResponse, LoginRequest } from '../../../core/models/auth.models';
+import { ApiErrorResponse, AUTH_ERROR_MESSAGES, LoginRequest, } from '../../../core/models/auth.models';
 
 interface ISignInForm {
   email: FormControl<string>;
@@ -25,16 +25,17 @@ export class SignIn {
   private readonly authService: AuthService = inject(AuthService);
   private readonly router: Router = inject(Router);
 
-  passwordVisible: boolean = false;
-  submitted: boolean = false;
-  isLoading: boolean = false;
-  formMessage: string = '';
+  readonly isLoading: WritableSignal<boolean> = signal(false);
+  readonly formMessage: WritableSignal<string> = signal('');
 
   readonly signInForm: FormGroup<ISignInForm> = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required]],
-    password: ['', [Validators.required, Validators.minLength(8)]],
+    password: ['', [Validators.required]],
     rememberMe: [false],
   });
+
+  passwordVisible: boolean = false;
+  submitted: boolean = false;
 
   get email(): FormControl<string> {
     return this.signInForm.controls.email;
@@ -50,9 +51,9 @@ export class SignIn {
 
   onSubmit(): void {
     this.submitted = true;
-    this.formMessage = '';
+    this.formMessage.set('');
 
-    if (this.signInForm.invalid || this.isLoading) {
+    if (this.signInForm.invalid || this.isLoading()) {
       this.signInForm.markAllAsTouched();
       return;
     }
@@ -62,47 +63,35 @@ export class SignIn {
       password: this.password.value,
     };
 
-    this.isLoading = true;
-    this.authService.login(request).subscribe({
+    this.isLoading.set(true);
+    this.authService.login(request).pipe(finalize((): void => {
+      this.isLoading.set(false);
+    })).subscribe({
       next: (): void => {
-        this.isLoading = false;
+        this.formMessage.set('');
         void this.router.navigate(['/']);
       },
       error: (error: HttpErrorResponse): void => {
-        this.isLoading = false;
         this.handleLoginError(error);
       },
     });
   }
 
-  onGoogleSignIn(): void {
-    this.formMessage = 'Google authentication is not available yet.';
-  }
-
   onForgotPassword(): void {
-    this.formMessage = 'Password recovery is not available yet.';
+    this.formMessage.set('Password recovery is not available yet');
   }
 
   private handleLoginError(error: HttpErrorResponse): void {
-    const apiError = error.error as ApiErrorResponse | null;
-    if (!apiError || typeof apiError.message !== 'string') {
-      this.formMessage = 'Unable to sign in. Please check your connection and try again.';
+    if (error.status === 0) {
+      this.formMessage.set('Unable to connect to the server. Please try again later');
       return;
     }
 
-    switch (apiError.code) {
-      case 'AUTH_INVALID_CREDENTIALS':
-        this.formMessage = 'Invalid email, username or password.';
-        break;
-      case 'AUTH_RATE_LIMITED':
-        this.formMessage = 'Too many login attempts. Please try again later.';
-        break;
-      case 'AUTH_VALIDATION_FAILED':
-        this.formMessage = 'Please check the entered information and try again.';
-        break;
-      default:
-        this.formMessage = apiError.message;
-        break;
+    const apiError = error.error as ApiErrorResponse | null;
+    if (!apiError || !apiError.code) {
+      this.formMessage.set(AUTH_ERROR_MESSAGES.HTTP_ERROR);
+      return;
     }
+    this.formMessage.set(AUTH_ERROR_MESSAGES[apiError.code] ?? AUTH_ERROR_MESSAGES.HTTP_ERROR);
   }
 }
