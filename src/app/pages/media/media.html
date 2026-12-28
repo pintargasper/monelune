@@ -1,0 +1,229 @@
+<main class="media-page">
+  @if (featured; as item) {
+    <section class="featured-media" [style.background-image]="featuredBackdrop">
+      <div class="featured-overlay"></div>
+      <div class="container featured-container">
+        <div class="featured-content">
+          <span class="featured-eyebrow"><i class="bi bi-stars"></i>{{ config.featuredLabel }}</span>
+          <h1>{{ item.title }}</h1>
+          @if (getMediaStatus(item); as status) {
+            <span class="featured-status" [class.now-playing]="status === 'current'" [class.coming-soon]="status === 'upcoming'">
+              @if (status === 'current') {
+                <i class="bi bi-camera-reels-fill"></i>
+                {{ config.currentStatus }}
+              } @else {
+                <i class="bi bi-calendar-event"></i>
+                {{ config.upcomingStatus }}
+              }
+            </span>
+          }
+          <div class="featured-meta">
+            <span><i class="bi bi-calendar3"></i>{{ getYear(item.releaseDate) }}</span>
+            <span class="featured-rating"><i class="bi bi-star-fill"></i>{{ item.voteAverage | number:'1.1-1' }}</span>
+            <span>{{ config.featuredTypeLabel }}</span>
+          </div>
+          <p class="featured-description">{{ item.overview }}</p>
+          <div class="featured-actions">
+            <a class="btn btn-primary" routerLink="/discover" [queryParams]="{ type: mediaType }"><i class="bi bi-compass"></i>{{ config.exploreLabel }}</a>
+            <a class="btn btn-outline-light" routerLink="/discover">Discover More</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <div class="container media-content">
+    <section class="media-section" id="trending">
+      <div class="section-header d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <span class="section-eyebrow">WHAT'S POPULAR</span>
+          <h2 class="section-title mt-2 mb-1">{{ config.trendingTitle }}</h2>
+          <p class="section-description mb-0">{{ config.trendingDescription }}</p>
+        </div>
+        <a routerLink="/discover" [queryParams]="{ type: mediaType, sort: 'trending' }" class="section-link">Explore all</a>
+      </div>
+
+      @if (loading) {
+        <div class="loading-message">Loading...</div>
+      } @else if (trending.length) {
+        <div class="row g-4 flex-nowrap overflow-hidden media-row">
+          @for (item of trending; track item.id) {
+            <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+              <article class="media-card">
+                <div class="media-poster">
+                  <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title" loading="lazy" />
+                  @if (getMediaStatus(item); as status) {
+                    <span class="media-status" [class.now-playing]="status === 'current'" [class.coming-soon]="status === 'upcoming'">
+                      @if (status === 'current') {
+                        {{ config.currentStatus }}
+                      } @else {
+                        {{ config.upcomingStatus }}
+                      }
+                    </span>
+                  }
+                  <div class="media-rating">
+                    <i class="bi bi-star-fill"></i>
+                    {{ item.voteAverage | number:'1.1-1' }}
+                  </div>
+                </div>
+                <div class="media-info">
+                  <h3>{{ item.title }}</h3>
+                  <span>{{ getYear(item.releaseDate) }}</span>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-message text-center">No trending titles available</p>
+      }
+    </section>
+
+    <section class="media-section">
+      <div class="section-header d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <span class="section-eyebrow">{{ config.currentEyebrow }}</span>
+          <h2 class="section-title mt-2 mb-1">{{ config.currentTitle }}</h2>
+          <p class="section-description mb-0">{{ config.currentDescription }}</p>
+        </div>
+        <a routerLink="/discover" [queryParams]="{ type: mediaType, category: config.currentCategory }" class="section-link">Explore all</a>
+      </div>
+
+      @if (loading) {
+        <div class="loading-message">Loading...</div>
+      } @else if (current.length) {
+        <div class="row g-4 flex-nowrap overflow-hidden media-row">
+          @for (item of current.slice(0, 5); track item.id) {
+            <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+              <article class="media-card">
+                <div class="media-poster">
+                  <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title + ' poster'" loading="lazy" />
+                  <div class="media-rating">
+                    <i class="bi bi-star-fill"></i>
+                    {{ item.voteAverage | number:'1.1-1' }}
+                  </div>
+                </div>
+                <div class="media-info">
+                  <h3>{{ item.title }}</h3>
+                  <span>{{ getYear(item.releaseDate) }}</span>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-message text-center">No titles currently available</p>
+      }
+    </section>
+
+    <section class="media-section">
+      <div class="section-header d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <span class="section-eyebrow">{{ config.upcomingEyebrow }}</span>
+          <h2 class="section-title mt-2 mb-1">{{ config.upcomingTitle }}</h2>
+          <p class="section-description mb-0">{{ config.upcomingDescription }}</p>
+        </div>
+        <a routerLink="/discover" [queryParams]="{ type: mediaType, category: config.upcomingCategory }" class="section-link">Explore all</a>
+      </div>
+
+      @if (loading) {
+        <div class="loading-message">Loading...</div>
+      } @else if (upcoming.length) {
+        <div class="row g-4 flex-nowrap overflow-hidden media-row">
+        @for (item of upcoming.slice(0, 5); track item.id) {
+          <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+            <article class="media-card">
+              <div class="media-poster">
+                <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title + ' poster'" loading="lazy" />
+                <div class="media-rating">
+                  <i class="bi bi-star-fill"></i>
+                  {{ item.voteAverage | number:'1.1-1' }}
+                </div>
+              </div>
+              <div class="media-info">
+                <h3>{{ item.title }}</h3>
+                <span>{{ getYear(item.releaseDate) }}</span>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+      } @else {
+        <p class="empty-message text-center">No upcoming titles available</p>
+      }
+    </section>
+
+    <section class="media-section">
+      <div class="section-header d-flex align-items-end justify-content-between mb-4">
+        <div>
+          <span class="section-eyebrow">THE BEST OF ENTERTAINMENT</span>
+          <h2 class="section-title mt-2 mb-1">{{ config.topRatedTitle }}</h2>
+          <p class="section-description mb-0">{{ config.topRatedDescription }}</p>
+        </div>
+        <a routerLink="/discover" [queryParams]="{ type: mediaType, sort: 'rating' }" class="section-link">Explore all</a>
+      </div>
+
+      @if (loading) {
+        <div class="loading-message">Loading...</div>
+      } @else if (topRated.length) {
+        <div class="row g-4 flex-nowrap overflow-hidden media-row">
+        @for (item of topRated; track item.id) {
+          <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+            <article class="media-card">
+              <div class="media-poster">
+                <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title" loading="lazy" />
+                @if (getMediaStatus(item); as status) {
+                <span class="media-status" [class.now-playing]="status === 'current'" [class.coming-soon]="status === 'upcoming'">
+                  @if (status === 'current') {
+                    {{ config.currentStatus }}
+                  } @else {
+                    {{ config.upcomingStatus }}
+                  }
+                </span>
+                }
+                <div class="media-rating">
+                  <i class="bi bi-star-fill"></i>
+                  {{ item.voteAverage | number:'1.1-1' }}
+                </div>
+              </div>
+              <div class="media-info">
+                <h3>{{ item.title }}</h3>
+                <span>{{ getYear(item.releaseDate) }}</span>
+              </div>
+            </article>
+          </div>
+        }
+      </div>
+      } @else {
+        <p class="empty-message text-center">No top-rated titles available</p>
+      }
+    </section>
+
+    <section class="media-section categories-section mb-3">
+      <div class="section-header mb-4">
+        <div>
+          <span class="section-eyebrow">{{ config.genresEyebrow }}</span>
+          <h2 class="section-title mt-2 mb-1">{{ config.genresTitle }}</h2>
+          <p class="section-description mb-0">{{ config.genresDescription }}</p>
+        </div>
+      </div>
+
+      @if (loading) {
+        <div class="loading-message">Loading genres...</div>
+      } @else if (genres.length) {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+          @for (genre of genres; track genre.id) {
+            <div class="col">
+              <a class="genre-card" routerLink="/discover" [queryParams]="{type: mediaType, genre: genre.id}">
+                <span>{{ genre.name }}</span>
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="empty-message text-center">No genres available</p>
+      }
+    </section>
+  </div>
+</main>

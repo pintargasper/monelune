@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
-
 import { Landing } from './pages/landing/landing';
-import { Movies } from './pages/movies/movies';
+import { Media } from './pages/media/media';
 
 export const routes: Routes = [
   {
@@ -10,7 +9,17 @@ export const routes: Routes = [
   },
   {
     path: 'movies',
-    component: Movies,
+    component: Media,
+    data: {
+      mediaType: 'movie',
+    },
+  },
+  {
+    path: 'tv-shows',
+    component: Media,
+    data: {
+      mediaType: 'tv',
+    },
   },
   {
     path: '**',

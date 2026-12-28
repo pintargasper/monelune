@@ -17,13 +17,7 @@
 .featured-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    var(--ml-background) 0%,
-    rgba(24, 27, 39, 0.92) 35%,
-    rgba(24, 27, 39, 0.55) 65%,
-    rgba(24, 27, 39, 0.25) 100%
-  );
+  background: linear-gradient(90deg, var(--ml-background) 0%, rgba(24, 27, 39, 0.92) 35%, rgba(24, 27, 39, 0.55) 65%, rgba(24, 27, 39, 0.25) 100%);
 }
 
 .featured-container {
@@ -61,6 +55,28 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.5px;
+}
+
+.featured-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  color: var(--ml-text-white);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.7px;
+  backdrop-filter: blur(10px);
+
+  &.now-playing {
+    background: rgba(36, 166, 112, 0.9);
+  }
+
+  &.coming-soon {
+    background: rgba(155, 122, 255, 0.92);
+  }
 }
 
 .featured-meta {
@@ -113,6 +129,39 @@
   margin-top: 60px;
 }
 
+.genre-card {
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px;
+  color: var(--ml-text);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius-md);
+  font-size: 15px;
+  font-weight: 650;
+  transition: transform 200ms ease, border-color 200ms ease;
+
+  i {
+    color: var(--ml-primary);
+    font-size: 18px;
+    transition: transform 200ms ease;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    color: var(--ml-text);
+    background: var(--ml-surface-elevated);
+    border-color: var(--ml-primary-border-hover);
+
+    i {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+
 @media (max-width: 991.98px) {
   .featured-media,
   .featured-container {
@@ -124,12 +173,7 @@
   }
 
   .featured-overlay {
-    background: linear-gradient(
-      90deg,
-      var(--ml-background) 0%,
-      rgba(24, 27, 39, 0.9) 55%,
-      rgba(24, 27, 39, 0.5) 100%
-    );
+    background: linear-gradient(90deg, var(--ml-background) 0%, rgba(24, 27, 39, 0.9) 55%, rgba(24, 27, 39, 0.5) 100%);
   }
 }
 
@@ -192,5 +236,11 @@
   .media-content {
     padding-top: 25px;
     padding-bottom: 70px;
+  }
+
+  .genre-card {
+    min-height: 75px;
+    padding: 16px;
+    font-size: 13px;
   }
 }
