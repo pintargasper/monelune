@@ -3,8 +3,8 @@ import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Data, RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
 
-import { MEDIA_CONFIG, MediaConfig } from './media.config';
-import { MediaItem, MediaData, MediaStatus, MediaType } from '../../core/models/MediaResponse';
+import { MEDIA_CONFIG, IMediaConfig } from './media.config';
+import { IMediaItem, MediaData, MediaStatus, MediaType } from '../../core/models/MediaResponse';
 
 @Component({
   selector: 'app-media',
@@ -20,13 +20,13 @@ export class Media implements OnInit {
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
   mediaType: MediaType = 'movie';
-  config: MediaConfig = MEDIA_CONFIG.movie;
-  featured: MediaItem | null = null;
+  config: IMediaConfig = MEDIA_CONFIG.movie;
+  featured: IMediaItem | null = null;
 
-  trending: MediaItem[] = [];
-  current: MediaItem[] = [];
-  upcoming: MediaItem[] = [];
-  topRated: MediaItem[] = [];
+  trending: IMediaItem[] = [];
+  current: IMediaItem[] = [];
+  upcoming: IMediaItem[] = [];
+  topRated: IMediaItem[] = [];
 
   genres: MediaData['genres'] = [];
 
@@ -65,8 +65,8 @@ export class Media implements OnInit {
         this.upcoming = response.upcoming;
         this.topRated = response.topRated;
         this.genres = response.genres;
-        this.currentIds = new Set(this.current.map((item: MediaItem): number => item.id));
-        this.upcomingIds = new Set(this.upcoming.map((item: MediaItem): number => item.id));
+        this.currentIds = new Set(this.current.map((item: IMediaItem): number => item.id));
+        this.upcomingIds = new Set(this.upcoming.map((item: IMediaItem): number => item.id));
         this.setFeaturedBackdrop();
         this.loading = false;
         this.cdr.markForCheck();
@@ -87,7 +87,8 @@ export class Media implements OnInit {
     this.featuredBackdrop = `url("${imageUrl}")`;
   }
 
-  getMediaStatus(item: MediaItem): MediaStatus {
+  getMediaStatus(item: IMediaItem): MediaStatus {
+    if (this.mediaType === 'tv' && this.upcomingIds.has(item.id)) return 'upcoming';
     if (this.currentIds.has(item.id)) return 'current';
     if (this.upcomingIds.has(item.id)) return 'upcoming';
     return null;

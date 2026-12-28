@@ -3,16 +3,16 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../../enviroments/environment';
-import { TmdbMovie, TmdbTvShow, TmdbResponse, TmdbGenresResponse } from '../models/TmdbResponse';
-import { MediaItem, MediaData, MediaType } from '../models/MediaResponse';
+import { ITmdbMovie, ITmdbTvShow, ITmdbResponse, ITmdbGenresResponse } from '../models/TmdbResponse';
+import { IMediaItem, MediaData, MediaType } from '../models/MediaResponse';
 
-interface MediaResponse<T> {
-  featured: TmdbResponse<T>;
-  trending: TmdbResponse<T>;
-  current: TmdbResponse<T>;
-  upcoming: TmdbResponse<T>;
-  topRated: TmdbResponse<T>;
-  genres: TmdbGenresResponse;
+interface IMediaResponse<T> {
+  featured: ITmdbResponse<T>;
+  trending: ITmdbResponse<T>;
+  current: ITmdbResponse<T>;
+  upcoming: ITmdbResponse<T>;
+  topRated: ITmdbResponse<T>;
+  genres: ITmdbGenresResponse;
 }
 
 @Injectable({
@@ -31,43 +31,43 @@ export class TmdbService {
 
   private readonly defaultParams: HttpParams = new HttpParams().set('language', 'en-US').set('page', 1);
 
-  getTrendingMovies(): Observable<TmdbResponse<TmdbMovie>> {
-    return this.http.get<TmdbResponse<TmdbMovie>>(`${this.baseUrl}/trending/movie/week`, {
+  getTrendingMovies(): Observable<ITmdbResponse<ITmdbMovie>> {
+    return this.http.get<ITmdbResponse<ITmdbMovie>>(`${this.baseUrl}/trending/movie/week`, {
       headers: this.headers,
       params: this.defaultParams,
     });
   }
 
-  getTrendingTvShows(): Observable<TmdbResponse<TmdbTvShow>> {
-    return this.http.get<TmdbResponse<TmdbTvShow>>(`${this.baseUrl}/trending/tv/week`, {
+  getTrendingTvShows(): Observable<ITmdbResponse<ITmdbTvShow>> {
+    return this.http.get<ITmdbResponse<ITmdbTvShow>>(`${this.baseUrl}/trending/tv/week`, {
       headers: this.headers,
       params: this.defaultParams,
     });
   }
 
-  getNowPlayingMovies(): Observable<TmdbResponse<TmdbMovie>> {
-    return this.http.get<TmdbResponse<TmdbMovie>>(`${this.baseUrl}/movie/now_playing`, {
+  getNowPlayingMovies(): Observable<ITmdbResponse<ITmdbMovie>> {
+    return this.http.get<ITmdbResponse<ITmdbMovie>>(`${this.baseUrl}/movie/now_playing`, {
       headers: this.headers,
       params: this.defaultParams,
     });
   }
 
-  getUpcomingMovies(): Observable<TmdbResponse<TmdbMovie>> {
-    return this.http.get<TmdbResponse<TmdbMovie>>(`${this.baseUrl}/movie/upcoming`, {
+  getUpcomingMovies(): Observable<ITmdbResponse<ITmdbMovie>> {
+    return this.http.get<ITmdbResponse<ITmdbMovie>>(`${this.baseUrl}/movie/upcoming`, {
       headers: this.headers,
       params: this.defaultParams,
     });
   }
 
-  getOnTheAirTvShows(): Observable<TmdbResponse<TmdbTvShow>> {
-    return this.http.get<TmdbResponse<TmdbTvShow>>(`${this.baseUrl}/tv/on_the_air`, {
+  getOnTheAirTvShows(): Observable<ITmdbResponse<ITmdbTvShow>> {
+    return this.http.get<ITmdbResponse<ITmdbTvShow>>(`${this.baseUrl}/tv/on_the_air`, {
       headers: this.headers,
       params: this.defaultParams,
     });
   }
 
-  getAiringSoonTvShows(): Observable<TmdbResponse<TmdbTvShow>> {
-    return this.http.get<TmdbResponse<TmdbTvShow>>(`${this.baseUrl}/tv/airing_today`, {
+  getAiringTodayTvShows(): Observable<ITmdbResponse<ITmdbTvShow>> {
+    return this.http.get<ITmdbResponse<ITmdbTvShow>>(`${this.baseUrl}/tv/airing_today`, {
       headers: this.headers,
       params: this.defaultParams,
     });
@@ -82,7 +82,7 @@ export class TmdbService {
         upcoming: this.getMovieCollection('/movie/upcoming'),
         topRated: this.getMovieCollection('/movie/top_rated'),
         genres: this.getGenres('/genre/movie/list'),
-      }).pipe(map((response: MediaResponse<any>): MediaData =>
+      }).pipe(map((response: IMediaResponse<ITmdbMovie>): MediaData =>
             this.buildMediaPageData(
               response.featured.results,
               response.trending.results,
@@ -103,7 +103,7 @@ export class TmdbService {
       upcoming: this.getTvCollection('/tv/airing_today'),
       topRated: this.getTvCollection('/tv/top_rated'),
       genres: this.getGenres('/genre/tv/list'),
-    }).pipe(map((response: MediaResponse<any>): MediaData =>
+    }).pipe(map((response: IMediaResponse<ITmdbTvShow>): MediaData =>
           this.buildMediaPageData(
             response.featured.results,
             response.trending.results,
@@ -112,33 +112,33 @@ export class TmdbService {
             response.topRated.results,
             response.genres.genres,
             'tv',
+          ),
         ),
-      ),
-    );
+      );
   }
 
-  private getMovieCollection(endpoint: string): Observable<TmdbResponse<TmdbMovie>> {
-    return this.http.get<TmdbResponse<TmdbMovie>>(`${this.baseUrl}${endpoint}`, {
+  private getMovieCollection(endpoint: string): Observable<ITmdbResponse<ITmdbMovie>> {
+    return this.http.get<ITmdbResponse<ITmdbMovie>>(`${this.baseUrl}${endpoint}`, {
       headers: this.headers,
       params: this.defaultParams,
-    }).pipe(catchError((): Observable<TmdbResponse<TmdbMovie>> => of(this.emptyResponse<TmdbMovie>())));
+    }).pipe(catchError((): Observable<ITmdbResponse<ITmdbMovie>> => of(this.emptyResponse<ITmdbMovie>())),);
   }
 
-  private getTvCollection(endpoint: string): Observable<TmdbResponse<TmdbTvShow>> {
-    return this.http.get<TmdbResponse<TmdbTvShow>>(`${this.baseUrl}${endpoint}`, {
+  private getTvCollection(endpoint: string): Observable<ITmdbResponse<ITmdbTvShow>> {
+    return this.http.get<ITmdbResponse<ITmdbTvShow>>(`${this.baseUrl}${endpoint}`, {
       headers: this.headers,
       params: this.defaultParams,
-    }).pipe(catchError((): Observable<TmdbResponse<TmdbTvShow>> => of(this.emptyResponse<TmdbTvShow>())),);
+    }).pipe(catchError((): Observable<ITmdbResponse<ITmdbTvShow>> => of(this.emptyResponse<ITmdbTvShow>()),));
   }
 
-  private getGenres(endpoint: string): Observable<TmdbGenresResponse> {
-    return this.http.get<TmdbGenresResponse>(`${this.baseUrl}${endpoint}`, {
+  private getGenres(endpoint: string): Observable<ITmdbGenresResponse> {
+    return this.http.get<ITmdbGenresResponse>(`${this.baseUrl}${endpoint}`, {
       headers: this.headers,
       params: this.defaultParams,
     }).pipe(catchError((): Observable<{ genres: never[] }> => of({ genres: [] })));
   }
 
-  private emptyResponse<T>(): TmdbResponse<T> {
+  private emptyResponse<T>(): ITmdbResponse<T> {
     return {
       page: 1,
       results: [],
@@ -148,29 +148,29 @@ export class TmdbService {
   }
 
   private buildMediaPageData(
-    featured: TmdbMovie[] | TmdbTvShow[],
-    trending: TmdbMovie[] | TmdbTvShow[],
-    current: TmdbMovie[] | TmdbTvShow[],
-    upcoming: TmdbMovie[] | TmdbTvShow[],
-    topRated: TmdbMovie[] | TmdbTvShow[],
+    featured: ITmdbMovie[] | ITmdbTvShow[],
+    trending: ITmdbMovie[] | ITmdbTvShow[],
+    current: ITmdbMovie[] | ITmdbTvShow[],
+    upcoming: ITmdbMovie[] | ITmdbTvShow[],
+    topRated: ITmdbMovie[] | ITmdbTvShow[],
     genres: { id: number; name: string }[],
     type: MediaType,
   ): MediaData {
-    const currentItems: MediaItem[] = current.map((item: TmdbMovie | TmdbTvShow): MediaItem => this.normalizeMedia(item, type));
-    const upcomingItems: MediaItem[] = upcoming.map((item: TmdbMovie | TmdbTvShow): MediaItem => this.normalizeMedia(item, type),);
+    const currentItems: IMediaItem[] = current.map((item: ITmdbMovie | ITmdbTvShow): IMediaItem => this.normalizeMedia(item, type),);
+    const upcomingItems: IMediaItem[] = upcoming.map((item: ITmdbMovie | ITmdbTvShow): IMediaItem => this.normalizeMedia(item, type),);
     return {
       featured: featured.length ? this.normalizeMedia(featured[0], type) : null,
-      trending: trending.slice(0, 5).map((item: TmdbMovie | TmdbTvShow): MediaItem => this.normalizeMedia(item, type)),
+      trending: trending.slice(0, 5).map((item: ITmdbMovie | ITmdbTvShow): IMediaItem => this.normalizeMedia(item, type)),
       current: currentItems,
       upcoming: upcomingItems,
-      topRated: topRated.slice(0, 5).map((item: TmdbMovie | TmdbTvShow): MediaItem => this.normalizeMedia(item, type)),
+      topRated: topRated.slice(0, 5).map((item: ITmdbMovie | ITmdbTvShow): IMediaItem => this.normalizeMedia(item, type)),
       genres,
     };
   }
 
-  private normalizeMedia(item: TmdbMovie | TmdbTvShow, type: MediaType): MediaItem {
+  private normalizeMedia(item: ITmdbMovie | ITmdbTvShow, type: MediaType): IMediaItem {
     if (type === 'movie') {
-      const movie = item as TmdbMovie;
+      const movie = item as ITmdbMovie;
       return {
         id: movie.id,
         title: movie.title,
@@ -182,7 +182,7 @@ export class TmdbService {
       };
     }
 
-    const tvShow = item as TmdbTvShow;
+    const tvShow = item as ITmdbTvShow;
     return {
       id: tvShow.id,
       title: tvShow.name,

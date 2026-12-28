@@ -3,9 +3,9 @@ import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { TmdbService } from '../../core/services/tmdb.service';
-import { TmdbMovie, TmdbResponse, TmdbTvShow } from '../../core/models/TmdbResponse';
+import { ITmdbMovie, ITmdbResponse, ITmdbTvShow } from '../../core/models/TmdbResponse';
 
-interface LibraryStats {
+interface ILibraryStats {
   movies: number;
   tvShows: number;
   watched: number;
@@ -22,16 +22,22 @@ export class Landing implements OnInit {
   readonly tmdbService: TmdbService = inject(TmdbService);
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
 
-  trendingMovies: TmdbMovie[] = [];
-  trendingTvShows: TmdbTvShow[] = [];
-  nowPlayingMovies: TmdbMovie[] = [];
-  upcomingMovies: TmdbMovie[] = [];
-  onTheAirTvShows: TmdbTvShow[] = [];
-  airingSoonTvShows: TmdbTvShow[] = [];
+  trendingMovies: ITmdbMovie[] = [];
+  trendingTvShows: ITmdbTvShow[] = [];
+  nowPlayingMovies: ITmdbMovie[] = [];
+  upcomingMovies: ITmdbMovie[] = [];
+  onTheAirTvShows: ITmdbTvShow[] = [];
+  airingSoonTvShows: ITmdbTvShow[] = [];
+
+  nowPlayingMovieIds: Set<number> = new Set<number>();
+  upcomingMovieIds: Set<number> = new Set<number>();
+  onTheAirTvShowIds: Set<number> = new Set<number>();
+  airingSoonTvShowIds: Set<number> = new Set<number>();
+
   moviesLoading: boolean = true;
   tvShowsLoading: boolean = true;
 
-  libraryStats: LibraryStats = {
+  libraryStats: ILibraryStats = {
     movies: 0,
     tvShows: 0,
     watched: 0,
@@ -75,12 +81,12 @@ export class Landing implements OnInit {
 
   private loadTrendingMovies(): void {
     this.tmdbService.getTrendingMovies().subscribe({
-      next: (response: TmdbResponse<TmdbMovie>): void => {
+      next: (response: ITmdbResponse<ITmdbMovie>): void => {
         this.trendingMovies = response.results.slice(0, 5);
         this.moviesLoading = false;
         this.cdr.markForCheck();
       },
-      error: (_: any): void => {
+      error: (_: unknown): void => {
         this.moviesLoading = false;
         this.cdr.markForCheck();
       },
@@ -89,12 +95,12 @@ export class Landing implements OnInit {
 
   private loadTrendingTvShows(): void {
     this.tmdbService.getTrendingTvShows().subscribe({
-      next: (response: TmdbResponse<TmdbTvShow>): void => {
+      next: (response: ITmdbResponse<ITmdbTvShow>): void => {
         this.trendingTvShows = response.results.slice(0, 5);
         this.tvShowsLoading = false;
         this.cdr.markForCheck();
       },
-      error: (_: any): void => {
+      error: (_: unknown): void => {
         this.tvShowsLoading = false;
         this.cdr.markForCheck();
       },
@@ -103,12 +109,14 @@ export class Landing implements OnInit {
 
   private loadNowPlayingMovies(): void {
     this.tmdbService.getNowPlayingMovies().subscribe({
-      next: (response: TmdbResponse<TmdbMovie>): void => {
+      next: (response: ITmdbResponse<ITmdbMovie>): void => {
         this.nowPlayingMovies = response.results;
+        this.nowPlayingMovieIds = new Set(this.nowPlayingMovies.map((item: ITmdbMovie): number => item.id),);
         this.cdr.markForCheck();
       },
-      error: (_: any): void => {
+      error: (_: unknown): void => {
         this.nowPlayingMovies = [];
+        this.nowPlayingMovieIds.clear();
         this.cdr.markForCheck();
       },
     });
@@ -116,12 +124,14 @@ export class Landing implements OnInit {
 
   private loadUpcomingMovies(): void {
     this.tmdbService.getUpcomingMovies().subscribe({
-      next: (response: TmdbResponse<TmdbMovie>): void => {
+      next: (response: ITmdbResponse<ITmdbMovie>): void => {
         this.upcomingMovies = response.results;
+        this.upcomingMovieIds = new Set(this.upcomingMovies.map((item: ITmdbMovie): number => item.id),);
         this.cdr.markForCheck();
       },
-      error: (_: any): void => {
+      error: (_: unknown): void => {
         this.upcomingMovies = [];
+        this.upcomingMovieIds.clear();
         this.cdr.markForCheck();
       },
     });
@@ -129,49 +139,44 @@ export class Landing implements OnInit {
 
   private loadOnTheAirTvShows(): void {
     this.tmdbService.getOnTheAirTvShows().subscribe({
-      next: (response: TmdbResponse<TmdbTvShow>): void => {
+      next: (response: ITmdbResponse<ITmdbTvShow>): void => {
         this.onTheAirTvShows = response.results;
+        this.onTheAirTvShowIds = new Set(this.onTheAirTvShows.map((item: ITmdbTvShow): number => item.id),);
         this.cdr.markForCheck();
       },
-      error: (_: any): void => {
+      error: (_: unknown): void => {
         this.onTheAirTvShows = [];
+        this.onTheAirTvShowIds.clear();
         this.cdr.markForCheck();
       },
     });
   }
 
   private loadAiringSoonTvShows(): void {
-    this.tmdbService.getAiringSoonTvShows().subscribe({
-      next: (response: TmdbResponse<TmdbTvShow>): void => {
+    this.tmdbService.getAiringTodayTvShows().subscribe({
+      next: (response: ITmdbResponse<ITmdbTvShow>): void => {
         this.airingSoonTvShows = response.results;
+        this.airingSoonTvShowIds = new Set(this.airingSoonTvShows.map((item: ITmdbTvShow): number => item.id),);
         this.cdr.markForCheck();
       },
-      error: (_: any): void => {
+      error: (_: unknown): void => {
         this.airingSoonTvShows = [];
+        this.airingSoonTvShowIds.clear();
         this.cdr.markForCheck();
       },
     });
   }
 
-  getMovieCinemaStatus(movie: TmdbMovie): 'now-playing' | 'coming-soon' | null {
-    if (this.nowPlayingMovies.some((item: TmdbMovie): boolean => item.id === movie.id)) {
-      return 'now-playing';
-    }
+  getMovieCinemaStatus(movie: ITmdbMovie): 'now-playing' | 'coming-soon' | null {
+    if (this.nowPlayingMovieIds.has(movie.id)) return 'now-playing';
+    if (this.upcomingMovieIds.has(movie.id)) return 'coming-soon';
 
-    if (this.upcomingMovies.some((item: TmdbMovie): boolean => item.id === movie.id)) {
-      return 'coming-soon';
-    }
     return null;
   }
 
-  getTvShowAiringStatus(tvShow: TmdbTvShow): 'now-airing' | 'coming-soon' | null {
-    if (this.onTheAirTvShows.some((item: TmdbTvShow): boolean => item.id === tvShow.id)) {
-      return 'now-airing';
-    }
-
-    if (this.airingSoonTvShows.some((item: TmdbTvShow): boolean => item.id === tvShow.id)) {
-      return 'coming-soon';
-    }
+  getTvShowAiringStatus(tvShow: ITmdbTvShow): 'now-airing' | 'coming-soon' | null {
+    if (this.airingSoonTvShowIds.has(tvShow.id)) return 'coming-soon';
+    if (this.onTheAirTvShowIds.has(tvShow.id)) return 'now-airing';
     return null;
   }
 

@@ -1,11 +1,11 @@
-export interface TmdbResponse<T> {
+export interface ITmdbResponse<T> {
   page: number;
   results: T[];
   total_pages: number;
   total_results: number;
 }
 
-export interface TmdbMovie {
+export interface ITmdbMovie {
   id: number;
   title: string;
   original_title?: string;
@@ -18,7 +18,7 @@ export interface TmdbMovie {
   genre_ids?: number[];
 }
 
-export interface TmdbTvShow {
+export interface ITmdbTvShow {
   id: number;
   name: string;
   poster_path: string | null;
@@ -28,11 +28,11 @@ export interface TmdbTvShow {
   vote_average: number;
 }
 
-export interface TmdbGenre {
+export interface ITmdbGenre {
   id: number;
   name: string;
 }
 
-export interface TmdbGenresResponse {
-  genres: TmdbGenre[];
+export interface ITmdbGenresResponse {
+  genres: ITmdbGenre[];
 }

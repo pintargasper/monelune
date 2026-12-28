@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { Landing } from './pages/landing/landing';
 import { Media } from './pages/media/media';
+import { SignIn } from './pages/auth/sign-in/sign-in';
 
 export const routes: Routes = [
   {
@@ -20,6 +21,10 @@ export const routes: Routes = [
     data: {
       mediaType: 'tv',
     },
+  },
+  {
+    path: 'login',
+    component: SignIn,
   },
   {
     path: '**',

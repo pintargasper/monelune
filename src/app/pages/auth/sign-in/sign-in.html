@@ -1,0 +1,142 @@
+<main class="auth-page d-flex align-items-center justify-content-center">
+  <div class="auth-background">
+    <div class="auth-glow auth-glow-left"></div>
+    <div class="auth-glow auth-glow-right"></div>
+  </div>
+
+  <div class="container position-relative">
+    <div class="auth-card row g-0 mx-auto overflow-hidden">
+      <section class="auth-content col-md-5 d-flex flex-column justify-content-center p-4">
+        <div class="brand-icon mb-3">
+          <i class="bi bi-camera-reels-fill"></i>
+        </div>
+        <span class="auth-eyebrow">YOUR CINEMATIC UNIVERSE</span>
+        <h1 class="my-2">Every story <span>starts here</span></h1>
+        <p class="auth-description mb-3">Discover movies, explore unforgettable stories and build your own cinematic library</p>
+
+        <div class="auth-features d-flex flex-column gap-2">
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-collection-play"></i>
+            <span>Discover your next favorite movie</span>
+          </div>
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-bookmark-heart"></i>
+            <span>Keep track of your personal library</span>
+          </div>
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-stars"></i>
+            <span>Explore a world of entertainment</span>
+          </div>
+        </div>
+        <div class="auth-content-footer d-flex align-items-center gap-2 mt-4">
+          <i class="bi bi-shield-check"></i>
+          <span>Your cinematic experience starts here</span>
+        </div>
+      </section>
+
+      <section class="auth-form-section col-md-7 d-flex flex-column justify-content-center p-4">
+        <div class="auth-header mb-3">
+          <span class="auth-eyebrow">WELCOME BACK</span>
+          <h2 class="my-2">Sign in to <span>Monelune</span></h2>
+          <p class="mb-0">Enter your details to access your account</p>
+        </div>
+
+        <button type="button" class="google-button btn w-100 d-flex align-items-center justify-content-center gap-2" (click)="onGoogleSignIn()">
+          <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.73 7.18l7.3 5.66c4.25-3.92 7.47-9.71 7.47-17.31Z" />
+            <path fill="#FBBC05" d="M10.54 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z" />
+            <path fill="#34A853" d="M24 48c6.47 0 11.9-2.13 15.87-5.8l-7.3-5.66c-2.03 1.36-4.63 2.16-8.57 2.16-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="auth-divider d-flex align-items-center gap-3 my-2">
+          <span class="flex-grow-1"></span>
+          <small>OR</small>
+          <span class="flex-grow-1"></span>
+        </div>
+
+        <form [formGroup]="signInForm" (ngSubmit)="onSubmit()" novalidate>
+          <div class="form-group mb-2">
+            <label for="email" class="form-label">Email or username</label>
+            <div class="input-wrapper" [class.input-invalid]="email.invalid && (email.touched || submitted)">
+              <i class="bi bi-person input-icon"></i>
+              <input
+                id="email"
+                type="text"
+                class="form-control"
+                placeholder="Enter your email or username"
+                formControlName="email"
+                autocomplete="username"
+                [attr.aria-invalid]="email.invalid && (email.touched || submitted)"
+                aria-describedby="email-error"
+              />
+            </div>
+            <div class="form-error-slot">
+              @if (email.hasError('required') && (email.touched || submitted)) {
+                <small class="form-error" id="email-error">Email or username is required</small>
+              }
+            </div>
+          </div>
+
+          <div class="form-group mb-2">
+            <div class="d-flex align-items-center justify-content-between">
+              <label for="password" class="form-label">Password</label>
+              <button type="button" class="text-link" (click)="onForgotPassword()">Forgot password?</button>
+            </div>
+            <div class="input-wrapper" [class.input-invalid]="password.invalid && (password.touched || submitted)">
+              <i class="bi bi-lock input-icon"></i>
+              <input
+                id="password"
+                [type]="passwordVisible ? 'text' : 'password'"
+                class="form-control"
+                placeholder="Enter your password"
+                formControlName="password"
+                autocomplete="current-password"
+                [attr.aria-invalid]="password.invalid && (password.touched || submitted)"
+                aria-describedby="password-error"
+              />
+              <button type="button" class="password-toggle" (click)="togglePasswordVisibility()" [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'">
+                <i class="bi" [class.bi-eye]="!passwordVisible" [class.bi-eye-slash]="passwordVisible"></i>
+              </button>
+            </div>
+
+            <div class="form-error-slot">
+              @if (password.invalid && (password.touched || submitted)) {
+                <small class="form-error" id="password-error">
+                  @if (password.hasError('required')) {
+                    Password is required
+                  } @else if (password.hasError('minlength')) {
+                    Password must contain at least 8 characters
+                  }
+                </small>
+              }
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center mb-2">
+            <label class="remember-option d-flex align-items-center gap-2">
+              <input type="checkbox" class="form-check-input m-0" formControlName="rememberMe" />
+              <span>Remember me</span>
+            </label>
+          </div>
+
+          <div class="form-message-slot">
+            @if (formMessage) {
+              <div class="form-message d-flex align-items-start gap-2" role="status">
+                <i class="bi bi-info-circle"></i>
+                <span>{{ formMessage }}</span>
+              </div>
+            }
+          </div>
+          <button type="submit" class="btn btn-primary auth-submit w-100 d-flex align-items-center justify-content-center gap-2">Sign in</button>
+        </form>
+
+        <div class="auth-footer text-center mt-3">
+          <p class="mb-0">Don't have an account?<a routerLink="/register" class="text-link">Sign up</a></p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>

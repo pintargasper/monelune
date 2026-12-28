@@ -1,7 +1,7 @@
 export type MediaType = 'movie' | 'tv';
 export type MediaStatus = 'current' | 'upcoming' | null;
 
-export interface MediaItem {
+export interface IMediaItem {
   id: number;
   title: string;
   posterPath: string | null;
@@ -11,16 +11,16 @@ export interface MediaItem {
   voteAverage: number;
 }
 
-export interface MediaGenre {
+export interface IMediaGenre {
   id: number;
   name: string;
 }
 
 export interface MediaData {
-  featured: MediaItem | null;
-  trending: MediaItem[];
-  current: MediaItem[];
-  upcoming: MediaItem[];
-  topRated: MediaItem[];
-  genres: MediaGenre[];
+  featured: IMediaItem | null;
+  trending: IMediaItem[];
+  current: IMediaItem[];
+  upcoming: IMediaItem[];
+  topRated: IMediaItem[];
+  genres: IMediaGenre[];
 }

@@ -1,6 +1,6 @@
 import { MediaType } from '../../core/models/MediaResponse';
 
-export interface MediaConfig {
+export interface IMediaConfig {
   pageTitle: string;
   featuredLabel: string;
   featuredTypeLabel: string;
@@ -24,7 +24,7 @@ export interface MediaConfig {
   upcomingCategory: string;
 }
 
-export const MEDIA_CONFIG: Record<MediaType, MediaConfig> = {
+export const MEDIA_CONFIG: Record<MediaType, IMediaConfig> = {
   movie: {
     pageTitle: 'Movies',
     featuredLabel: 'FEATURED MOVIE',
