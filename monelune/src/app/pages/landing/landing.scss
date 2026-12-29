@@ -417,6 +417,13 @@
 @media (max-width: 767.98px) {
   .hero {
     min-height: auto;
+    overflow: hidden;
+
+    &::before {
+      right: -120px;
+      width: 450px;
+      height: 450px;
+    }
   }
 
   .hero-content {
