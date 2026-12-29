@@ -1,0 +1,42 @@
+<article class="media-card">
+  <div class="media-poster">
+    <img [src]="posterUrl" [alt]="item.title + ' poster'" loading="lazy"/>
+
+    @if (status) {
+      <span
+      class="media-status"
+      [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
+      [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
+    >
+        {{ status }}
+      </span>
+    }
+
+    @if (hasTmdbRating) {
+      <div class="media-rating">
+        <i class="bi bi-star-fill"></i>
+        {{ item.voteAverage | number:'1.1-1' }}
+      </div>
+    }
+    <div class="media-overlay">
+      <div class="media-overlay-content">
+        <h3>{{ item.title }}</h3>
+        <div class="media-overlay-meta">
+          <span>
+            <i class="bi bi-calendar3"></i>
+            {{ year }}
+          </span>
+          @if (hasTmdbRating) {
+            <span><i class="bi bi-star-fill"></i>{{ item.voteAverage | number:'1.1-1' }}</span>
+          }
+        </div>
+        <p class="media-overview">{{ item.overview || 'No description available.' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="media-info">
+    <h3>{{ item.title }}</h3>
+    <span>{{ year }}</span>
+  </div>
+</article>

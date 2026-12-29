@@ -1,9 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-
 import { API_CONFIG, IMediaEndpoints } from '../config/IApiConfig';
-import { HomePageResponse, MediaData, MediaType } from '../models/media.models';
+import { IDiscoverPageResponse, HomePageResponse, IDiscoverParams, IMediaData, MediaType, } from '../models/media.models';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +18,24 @@ export class TmdbService {
     return this.http.get<HomePageResponse>(`${this.coreUrl}${this.mediaEndpoints.home}`);
   }
 
-  getMediaPage(type: MediaType): Observable<MediaData> {
-    return this.http.get<MediaData>(`${this.coreUrl}${this.mediaEndpoints[type]}`);
+  getMediaPage(type: MediaType): Observable<IMediaData> {
+    return this.http.get<IMediaData>(`${this.coreUrl}${this.mediaEndpoints[type]}`);
+  }
+
+  getDiscoverPage(params: IDiscoverParams): Observable<IDiscoverPageResponse> {
+    let httpParams: HttpParams = new HttpParams();
+
+    if (params.type !== undefined) httpParams = httpParams.set('type', params.type);
+    if (params.query?.trim()) httpParams = httpParams.set('query', params.query.trim());
+    if (params.genreId !== undefined) httpParams = httpParams.set('genreId', params.genreId);
+    if (params.year !== undefined) httpParams = httpParams.set('year', params.year);
+    if (params.minRating !== undefined) httpParams = httpParams.set('minRating', params.minRating);
+    if (params.sortBy !== undefined) httpParams = httpParams.set('sortBy', params.sortBy);
+    if (params.page !== undefined) httpParams = httpParams.set('page', params.page);
+
+    return this.http.get<IDiscoverPageResponse>(`${this.coreUrl}${this.mediaEndpoints.discover}`, {
+      params: httpParams,
+    });
   }
 
   getImageUrl(path: string | null, size: string = 'w500'): string {

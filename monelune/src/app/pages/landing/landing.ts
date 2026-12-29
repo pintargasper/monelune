@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
 import { MediaDisplayStatus, MediaStatusService } from '../../core/services/media-status.service';
 import { HomePageResponse, IMediaItem } from '../../core/models/media.models';
+import { MediaCard } from '../../shared/components/media-card/media-card';
 
 interface ILibraryStats {
   movies: number;
@@ -15,7 +16,7 @@ interface ILibraryStats {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, MediaCard],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })

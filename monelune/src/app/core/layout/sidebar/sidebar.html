@@ -1,0 +1,41 @@
+<aside class="sidebar">
+  <nav class="sidebar-navigation">
+    <section class="sidebar-section">
+      <span class="sidebar-section-title">Discover</span>
+      <a routerLink="/discover" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+        <i class="bi bi-compass"></i>
+        <span>Explore</span>
+      </a>
+      <a routerLink="/movies" routerLinkActive="active" class="sidebar-link">
+        <i class="bi bi-film"></i>
+        <span>Movies</span>
+      </a>
+      <a routerLink="/tv-shows" routerLinkActive="active" class="sidebar-link">
+        <i class="bi bi-tv"></i>
+        <span>TV Shows</span>
+      </a>
+    </section>
+
+    @if (currentUser$ | async; as user) {
+      <section class="sidebar-section">
+          <span class="sidebar-section-title">My Collection</span>
+        <a routerLink="/library" routerLinkActive="active" class="sidebar-link">
+          <i class="bi bi-collection-play"></i>
+          <span>Library</span>
+        </a>
+        <a routerLink="/watchlist" routerLinkActive="active" class="sidebar-link">
+          <i class="bi bi-bookmark"></i>
+          <span>Watchlist</span>
+        </a>
+        <a routerLink="/watched" routerLinkActive="active" class="sidebar-link">
+          <i class="bi bi-eye"></i>
+          <span>Watched</span>
+        </a>
+        <a routerLink="/ratings" routerLinkActive="active" class="sidebar-link">
+          <i class="bi bi-star"></i>
+          <span>Ratings</span>
+        </a>
+      </section>
+    }
+  </nav>
+</aside>

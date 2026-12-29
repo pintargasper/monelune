@@ -1,9 +1,5 @@
 @use '../../shared/styles/media-section';
 
-.landing-page {
-  overflow: hidden;
-}
-
 .hero {
   position: relative;
   min-height: 570px;
@@ -53,24 +49,6 @@
     font-size: 16px;
     line-height: 1.8;
   }
-}
-
-.hero-eyebrow,
-.section-eyebrow {
-  color: var(--ml-primary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--ml-primary-soft);
-  border: 1px solid var(--ml-primary-border);
-  border-radius: 30px;
 }
 
 .hero-actions {
@@ -172,11 +150,6 @@
   .hero-poster-right {
     transform: translateX(145px) rotate(16deg) scale(0.9);
   }
-}
-
-.features {
-  border-top: 1px solid var(--ml-border);
-  background: var(--ml-background-secondary);
 }
 
 .section-heading {

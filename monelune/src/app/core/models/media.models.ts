@@ -24,7 +24,7 @@ export interface IMediaGenre {
   name: string;
 }
 
-export interface MediaData {
+export interface IMediaData {
   featured: IMediaItem | null;
   trending: IMediaItem[];
   current: IMediaItem[];
@@ -36,4 +36,25 @@ export interface MediaData {
 export interface HomePageResponse {
   trendingMovies: IMediaItem[];
   trendingTvShows: IMediaItem[];
+}
+
+export interface IDiscoverMediaItem extends Omit<IMediaItem, 'availabilityStatus'> {
+  mediaType: MediaType;
+}
+
+export interface IDiscoverPageResponse {
+  page: number;
+  totalPages: number;
+  totalResults: number;
+  results: IDiscoverMediaItem[];
+}
+
+export interface IDiscoverParams {
+  type?: 'all' | 'movie' | 'tv';
+  query?: string;
+  genreId?: number;
+  year?: number;
+  minRating?: number;
+  sortBy?: string;
+  page?: number;
 }

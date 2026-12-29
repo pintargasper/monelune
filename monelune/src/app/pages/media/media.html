@@ -8,11 +8,11 @@
           <h1>{{ item.title }}</h1>
           @let status = getMediaStatus(item);
           @if (status) {
-            <span
-              class="featured-status"
-              [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-              [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-            >
+          <span
+            class="featured-status"
+            [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
+            [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
+          >
             @if (status === 'NOW IN CINEMAS' || status === 'NOW AIRING') {
               <i class="bi bi-camera-reels-fill"></i>
             } @else {
@@ -28,7 +28,10 @@
           </div>
           <p class="featured-description">{{ item.overview }}</p>
           <div class="featured-actions">
-            <a class="btn btn-primary" routerLink="/discover" [queryParams]="{ type: mediaType }"><i class="bi bi-compass"></i>{{ config.exploreLabel }}</a>
+            <a class="btn btn-primary" routerLink="/discover" [queryParams]="{ type: mediaType }">
+              <i class="bi bi-compass"></i>
+              {{ config.exploreLabel }}
+            </a>
             <a class="btn btn-outline-light" routerLink="/discover">Discover More</a>
           </div>
         </div>
@@ -53,29 +56,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of trending; track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <article class="media-card">
-                <div class="media-poster">
-                  <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title + ' poster'" loading="lazy"/>
-                  @let status = getMediaStatus(item);
-                  @if (status) {
-                    <span
-                      class="media-status"
-                      [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-                      [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-                    >
-                      {{ status }}
-                    </span>
-                  }
-                  <div class="media-rating">
-                    <i class="bi bi-star-fill"></i>
-                    {{ item.voteAverage | number:'1.1-1' }}
-                  </div>
-                </div>
-                <div class="media-info">
-                  <h3>{{ item.title }}</h3>
-                  <span>{{ getYear(item.releaseDate) }}</span>
-                </div>
-              </article>
+              <app-media-card [item]="item" />
             </div>
           }
         </div>
@@ -100,29 +81,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of current.slice(0, 5); track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <article class="media-card">
-                <div class="media-poster">
-                  <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title + ' poster'" loading="lazy"/>
-                  @let status = getMediaStatus(item);
-                  @if (status) {
-                    <span
-                      class="media-status"
-                      [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-                      [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-                    >
-                      {{ status }}
-                    </span>
-                  }
-                  <div class="media-rating">
-                    <i class="bi bi-star-fill"></i>
-                    {{ item.voteAverage | number:'1.1-1' }}
-                  </div>
-                </div>
-                <div class="media-info">
-                  <h3>{{ item.title }}</h3>
-                  <span>{{ getYear(item.releaseDate) }}</span>
-                </div>
-              </article>
+              <app-media-card [item]="item" />
             </div>
           }
         </div>
@@ -145,34 +104,12 @@
         <div class="loading-message">Loading...</div>
       } @else if (upcoming.length) {
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
-        @for (item of upcoming.slice(0, 5); track item.id) {
-          <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-            <article class="media-card">
-              <div class="media-poster">
-                <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title + ' poster'" loading="lazy"/>
-                @let status = getMediaStatus(item);
-                @if (status) {
-                  <span
-                    class="media-status"
-                    [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-                    [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-                  >
-                    {{ status }}
-                  </span>
-                }
-                <div class="media-rating">
-                  <i class="bi bi-star-fill"></i>
-                  {{ item.voteAverage | number:'1.1-1' }}
-                </div>
-              </div>
-              <div class="media-info">
-                <h3>{{ item.title }}</h3>
-                <span>{{ getYear(item.releaseDate) }}</span>
-              </div>
-            </article>
-          </div>
-        }
-      </div>
+          @for (item of upcoming.slice(0, 5); track item.id) {
+            <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+              <app-media-card [item]="item" />
+            </div>
+          }
+        </div>
       } @else {
         <p class="empty-message text-center">No upcoming titles available</p>
       }
@@ -194,29 +131,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of topRated; track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <article class="media-card">
-                <div class="media-poster">
-                  <img [src]="tmdbService.getImageUrl(item.posterPath)" [alt]="item.title + ' poster'" loading="lazy"/>
-                  @let status = getMediaStatus(item);
-                  @if (status) {
-                    <span
-                      class="media-status"
-                      [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-                      [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-                    >
-                      {{ status }}
-                    </span>
-                  }
-                  <div class="media-rating">
-                    <i class="bi bi-star-fill"></i>
-                    {{ item.voteAverage | number:'1.1-1' }}
-                  </div>
-                </div>
-                <div class="media-info">
-                  <h3>{{ item.title }}</h3>
-                  <span>{{ getYear(item.releaseDate) }}</span>
-                </div>
-              </article>
+              <app-media-card [item]="item" />
             </div>
           }
         </div>
@@ -239,12 +154,12 @@
       } @else if (genres.length) {
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
           @for (genre of genres; track genre.id) {
-            <div class="col">
-              <a class="genre-card" routerLink="/discover" [queryParams]="{type: mediaType, genre: genre.id}">
-                <span>{{ genre.name }}</span>
-                <i class="bi bi-arrow-up-right"></i>
-              </a>
-            </div>
+          <div class="col">
+            <a class="genre-card" routerLink="/discover" [queryParams]="{ type: mediaType, genre: genre.id }">
+              <span>{{ genre.name }}</span>
+              <i class="bi bi-arrow-up-right"></i>
+            </a>
+          </div>
           }
         </div>
       } @else {

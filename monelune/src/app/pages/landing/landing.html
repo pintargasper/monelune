@@ -49,30 +49,8 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (movie of trendingMovies; track movie.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <article class="media-card">
-                <div class="media-poster">
-                  <img [src]="tmdbService.getImageUrl(movie.posterPath)" [alt]="movie.title"/>
-                  @let status = getMediaStatus(movie);
-                  @if (status) {
-                    <span
-                      class="media-status"
-                      [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-                      [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-                    >
-                      {{ status }}
-                    </span>
-                  }
-                  <div class="media-rating">
-                    <i class="bi bi-star-fill"></i>
-                    {{ movie.voteAverage | number:'1.1-1' }}
-                  </div>
-                </div>
-                <div class="media-info">
-                  <h3>{{ movie.title }}</h3>
-                  <span>{{ getYear(movie.releaseDate) }}</span>
-                </div>
-            </article>
-          </div>
+              <app-media-card [item]="movie" />
+            </div>
           }
         </div>
       } @else {
@@ -98,30 +76,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (tvShow of trendingTvShows; track tvShow.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <article class="media-card">
-                <div class="media-poster">
-                  <img [src]="tmdbService.getImageUrl(tvShow.posterPath)" [alt]="tvShow.title"/>
-                  @let status = getMediaStatus(tvShow);
-                  @if (status) {
-                  <span
-                    class="media-status"
-                    [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-                    [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-                  >
-                    {{ status }}
-                  </span>
-                }
-                <div class="media-rating">
-                  <i class="bi bi-star-fill"></i>
-                  {{ tvShow.voteAverage | number:'1.1-1' }}
-                </div>
-              </div>
-
-                <div class="media-info">
-                  <h3>{{ tvShow.title }}</h3>
-                  <span>{{ getYear(tvShow.releaseDate) }}</span>
-                </div>
-              </article>
+              <app-media-card [item]="tvShow" />
             </div>
           }
         </div>

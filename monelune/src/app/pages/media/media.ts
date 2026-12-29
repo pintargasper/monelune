@@ -4,12 +4,13 @@ import { ActivatedRoute, Data, RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
 import { MediaDisplayStatus, MediaStatusService } from '../../core/services/media-status.service';
 import { MEDIA_CONFIG, IMediaConfig } from './media.config';
-import { IMediaItem, MediaData, MediaType } from '../../core/models/media.models';
+import { IMediaItem, IMediaData, MediaType } from '../../core/models/media.models';
+import { MediaCard } from '../../shared/components/media-card/media-card';
 
 @Component({
   selector: 'app-media',
   standalone: true,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, MediaCard],
   templateUrl: './media.html',
   styleUrl: './media.scss',
 })
@@ -27,7 +28,7 @@ export class Media implements OnInit {
   current: IMediaItem[] = [];
   upcoming: IMediaItem[] = [];
   topRated: IMediaItem[] = [];
-  genres: MediaData['genres'] = [];
+  genres: IMediaData['genres'] = [];
   featuredBackdrop: string = '';
   loading: boolean = true;
 
@@ -51,7 +52,7 @@ export class Media implements OnInit {
     this.topRated = [];
     this.genres = [];
     this.tmdbService.getMediaPage(this.mediaType).subscribe({
-      next: (response: MediaData): void => {
+      next: (response: IMediaData): void => {
         this.featured = response.featured;
         this.trending = response.trending ?? [];
         this.current = response.current ?? [];
