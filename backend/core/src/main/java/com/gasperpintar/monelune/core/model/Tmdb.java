@@ -15,6 +15,12 @@ public class Tmdb {
         AIRING_SOON
     }
 
+    public enum MediaType {
+        MOVIE,
+        TV,
+        ALL
+    }
+
     public record HomePageResponse(
             List<MediaItemResponse> trendingMovies,
             List<MediaItemResponse> trendingTvShows
@@ -27,6 +33,32 @@ public class Tmdb {
             List<MediaItemResponse> upcoming,
             List<MediaItemResponse> topRated,
             List<TmdbGenre> genres
+    ) {}
+
+    public record DiscoverPageResponse(
+            int page,
+            int totalPages,
+            int totalResults,
+            List<DiscoverMediaItemResponse> results
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record DiscoverMediaItemResponse(
+            int id,
+            String title,
+            String originalTitle,
+            String originalLanguage,
+            String posterPath,
+            String backdropPath,
+            String overview,
+            String releaseDate,
+            Double voteAverage,
+            Integer voteCount,
+            Double popularity,
+            Boolean adult,
+            Boolean video,
+            List<Integer> genreIds,
+            MediaType mediaType
     ) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -103,5 +135,28 @@ public class Tmdb {
             Double popularity,
             List<Integer> genreIds,
             List<String> originCountry
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbMultiSearchItem(
+            int id,
+            String mediaType,
+            String title,
+            String name,
+            String originalTitle,
+            String originalName,
+            String originalLanguage,
+            String posterPath,
+            String backdropPath,
+            String overview,
+            String releaseDate,
+            String firstAirDate,
+            Double voteAverage,
+            Integer voteCount,
+            Double popularity,
+            Boolean adult,
+            Boolean video,
+            List<Integer> genreIds
     ) {}
 }
