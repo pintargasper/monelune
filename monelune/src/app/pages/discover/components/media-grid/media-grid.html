@@ -1,0 +1,64 @@
+<section class="media-grid-section">
+  <div class="media-grid-heading">
+    <div>
+      <span class="section-eyebrow">YOUR NEXT WATCH</span>
+      <h2 class="media-grid-title">Explore Titles</h2>
+    </div>
+    @if (totalResults > 0) {
+      <span class="results-count">{{ totalResults }} titles</span>
+    }
+  </div>
+
+  @if (showInitialSkeleton) {
+    <div class="media-grid">
+      @for (item of skeletonItems; track item) {
+        <div class="media-skeleton">
+          <div class="skeleton-poster"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line short"></div>
+        </div>
+      }
+    </div>
+  } @else if (error && results.length === 0) {
+    <div class="media-grid-message">
+      <i class="bi bi-exclamation-circle"></i>
+      <h3>Something went wrong</h3>
+      <p>We couldn't load the titles. Please try again.</p>
+    </div>
+  } @else if (!loading && results.length === 0) {
+    <div class="media-grid-message">
+      <i class="bi bi-film"></i>
+      <h3>No titles found</h3>
+      <p>Try changing your search or filters.</p>
+    </div>
+  } @else {
+    <div class="media-grid">
+      @for (item of results; track item.mediaType + '-' + item.id) {
+        <app-media-card [item]="toMediaItem(item)" />
+      }
+    </div>
+  }
+
+  @if (showLoadMore) {
+    <div class="load-more-indicator">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <span>Loading more titles...</span>
+    </div>
+  }
+
+  @if (error && results.length > 0) {
+    <div class="load-more-error">
+      <i class="bi bi-exclamation-circle"></i>
+      <span>Couldn't load more titles. Scroll again to retry.</span>
+    </div>
+  }
+
+  @if (!loading && !error && results.length > 0 && !hasMoreResults) {
+    <div class="end-of-results">
+      <span>You've reached the end</span>
+    </div>
+  }
+  <div #scrollTrigger class="scroll-trigger"></div>
+</section>

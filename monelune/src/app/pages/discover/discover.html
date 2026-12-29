@@ -1,0 +1,28 @@
+<main class="discover-page">
+  <div class="container discover-container">
+    <app-header
+      [type]="type"
+      [query]="query"
+      (typeChange)="onTypeChange($event)"
+      (searchChange)="onSearchChange($event)"
+    />
+
+    <app-filters
+      [filters]="filters"
+      [type]="type"
+      [searchActive]="!!query.trim()"
+      (filtersChange)="onFiltersChange($event)"
+      (reset)="onResetFilters()"
+    />
+
+    <app-media-grid
+      [results]="results"
+      [loading]="loading"
+      [error]="error"
+      [page]="page"
+      [totalPages]="totalPages"
+      [totalResults]="totalResults"
+      (loadMore)="onLoadMore()"
+    />
+  </div>
+</main>

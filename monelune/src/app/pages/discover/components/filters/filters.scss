@@ -1,0 +1,143 @@
+:host {
+  display: block;
+}
+
+.discover-filters {
+  padding: 25px 0 30px;
+  border-bottom: 1px solid var(--ml-border);
+}
+
+.filters-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.filters-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ml-text);
+  font-size: 14px;
+  font-weight: 700;
+
+  i {
+    color: var(--ml-primary);
+    font-size: 16px;
+  }
+}
+
+.reset-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  color: var(--ml-text-muted);
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color var(--ml-transition);
+
+  &:hover {
+    color: var(--ml-primary);
+  }
+}
+
+.filters-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.filter-group {
+  min-width: 0;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+    color: var(--ml-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+
+    i {
+      color: var(--ml-text-muted);
+      font-size: 13px;
+    }
+  }
+
+  .form-select {
+    height: 42px;
+    padding: 0 35px 0 12px;
+    color: var(--ml-text);
+    background-color: var(--ml-surface);
+    border: 1px solid var(--ml-border);
+    border-radius: var(--ml-radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color var(--ml-transition), background var(--ml-transition);
+
+    &:focus {
+      border-color: var(--ml-primary);
+      box-shadow: 0 0 0 3px var(--ml-focus-ring);
+    }
+
+    &:hover:not(:disabled) {
+      border-color: var(--ml-border-strong);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    option {
+      color: var(--ml-text);
+      background: var(--ml-surface);
+    }
+  }
+}
+
+.filter-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  color: var(--ml-text-muted);
+  font-size: 11px;
+
+  i {
+    color: var(--ml-primary);
+  }
+}
+
+@media (max-width: 991.98px) {
+  .filters-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .discover-filters {
+    padding: 22px 0 25px;
+  }
+
+  .filters-controls {
+    gap: 13px 10px;
+  }
+
+  .filter-group {
+    label {
+      font-size: 11px;
+    }
+
+    .form-select {
+      height: 40px;
+      font-size: 11px;
+    }
+  }
+}

@@ -1,8 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
-import { MediaDisplayStatus, MediaStatusService } from '../../core/services/media-status.service';
+import { MediaStatusService } from '../../core/services/media-status.service';
 import { HomePageResponse, IMediaItem } from '../../core/models/media.models';
 import { MediaCard } from '../../shared/components/media-card/media-card';
 
@@ -16,12 +15,11 @@ interface ILibraryStats {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [RouterLink, DecimalPipe, MediaCard],
+  imports: [RouterLink, MediaCard],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
 export class Landing implements OnInit {
-
   readonly tmdbService: TmdbService = inject(TmdbService);
   readonly mediaStatusService: MediaStatusService = inject(MediaStatusService);
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
@@ -48,8 +46,8 @@ export class Landing implements OnInit {
     const tvShows: number = this.randomInt(20, 40);
     const totalTitles: number = movies + tvShows;
     const watched: number = this.randomInt(Math.floor(totalTitles * 0.4), Math.floor(totalTitles * 0.89),);
-
     const progress: string = ((watched / totalTitles) * 100).toFixed(2);
+
     this.libraryStats = {
       movies,
       tvShows,
@@ -81,19 +79,7 @@ export class Landing implements OnInit {
     });
   }
 
-  getMediaStatus(item: IMediaItem): MediaDisplayStatus {
-    return this.mediaStatusService.getStatus(item.availabilityStatus);
-  }
-
-  getMoviePoster(path: string | null): string {
-    return this.tmdbService.getImageUrl(path);
-  }
-
   getTvShowPoster(path: string | null): string {
     return this.tmdbService.getImageUrl(path);
-  }
-
-  getYear(date: string | null | undefined): string {
-    return date ? date.substring(0, 4) : 'N/A';
   }
 }

@@ -5,7 +5,7 @@ import { Media } from './pages/media/media';
 import { SignIn } from './pages/auth/sign-in/sign-in';
 import { Register } from './pages/auth/register/register';
 import { Discover } from './pages/discover/discover';
-import { AppLayout } from './core/layout/layout/layout';
+import { Layout } from './core/layout/layout/layout';
 
 export const routes: Routes = [
   {
@@ -24,7 +24,7 @@ export const routes: Routes = [
 
   {
     path: '',
-    component: AppLayout,
+    component: Layout,
     children: [
       {
         path: 'discover',

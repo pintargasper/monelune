@@ -1,0 +1,66 @@
+<section class="discover-filters">
+  <div class="filters-heading">
+    <div class="filters-title">
+      <i class="bi bi-sliders"></i>
+      <span>Filters</span>
+    </div>
+
+    @if (hasActiveFilters) {
+      <button type="button" class="reset-button" (click)="onReset()">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        Reset filters
+      </button>
+    }
+  </div>
+
+  <div class="filters-controls">
+    <div class="filter-group">
+      <label for="discover-genre"><i class="bi bi-tags"></i>Genre</label>
+      <select id="discover-genre" class="form-select" [value]="filters.genreId ?? ''" [disabled]="genreDisabled" (change)="onGenreChange($event)">
+        <option value="">All genres</option>
+        @for (genre of genres; track genre.id) {
+          <option [value]="genre.id">{{ genre.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="discover-year"><i class="bi bi-calendar3"></i>Release year</label>
+      <select id="discover-year" class="form-select" [value]="filters.year ?? ''" (change)="onYearChange($event)">
+        <option value="">Any year</option>
+        @for (year of years; track year) {
+          <option [value]="year">{{ year }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="discover-rating"><i class="bi bi-star"></i>Minimum rating</label>
+      <select id="discover-rating" class="form-select" [value]="filters.minRating ?? ''" [disabled]="ratingDisabled" (change)="onRatingChange($event)">
+        <option value="">Any rating</option>
+        <option value="5">5.0+</option>
+        <option value="6">6.0+</option>
+        <option value="7">7.0+</option>
+        <option value="8">8.0+</option>
+        <option value="9">9.0+</option>
+      </select>
+    </div>
+
+    <div class="filter-group sort-group">
+      <label for="discover-sort"><i class="bi bi-sort-down"></i>Sort by</label>
+      <select id="discover-sort" class="form-select" [value]="filters.sortBy" (change)="onSortChange($event)">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (genreDisabled && type === 'all') {
+    <p class="filter-hint"><i class="bi bi-info-circle"></i>Select Movies or TV Shows to filter by genre.</p>
+  }
+
+  @if (searchActive) {
+    <p class="filter-hint"><i class="bi bi-info-circle"></i>Some filters are unavailable while searching.</p>
+  }
+</section>

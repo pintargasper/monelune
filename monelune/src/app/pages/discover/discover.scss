@@ -1,0 +1,16 @@
+.discover-page {
+  min-height: 100%;
+  padding: 55px 0 80px;
+  overflow: hidden;
+}
+
+.discover-container {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .discover-page {
+    padding-top: 35px;
+    padding-bottom: 60px;
+  }
+}
