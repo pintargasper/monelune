@@ -6,18 +6,19 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.util.UriBuilder;
 
+import java.net.URI;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,11 +27,8 @@ public class TmdbService {
     private static final String LANGUAGE = "en-US";
     private static final int LIMIT = 5;
     private static final int MAX_PAGE = 500;
-
     private static final ParameterizedTypeReference<Tmdb.TmdbPageResponse<Tmdb.TmdbMovie>> MOVIES = new ParameterizedTypeReference<>() {};
     private static final ParameterizedTypeReference<Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow>> TV_SHOWS = new ParameterizedTypeReference<>() {};
-    private static final ParameterizedTypeReference<Tmdb.TmdbPageResponse<Tmdb.TmdbMultiSearchItem>> MULTI_SEARCH = new ParameterizedTypeReference<>() {};
-
     private static final Set<String> ALLOWED_SORTS = Set.of(
             "popularity.desc", "popularity.asc", "vote_average.desc", "vote_average.asc",
             "release_date.desc", "release_date.asc", "title.asc"
@@ -43,45 +41,65 @@ public class TmdbService {
     }
 
     public Tmdb.HomePageResponse getHomePage() {
-        List<Tmdb.TmdbMovie> trendingMovies = fetch("/trending/movie/week", MOVIES);
-        List<Tmdb.TmdbTvShow> trendingTvShows = fetch("/trending/tv/week", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbMovie>> trendingMoviesFuture = fetchAsync("/trending/movie/week", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> trendingTvShowsFuture = fetchAsync("/trending/tv/week", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbMovie>> nowPlayingMoviesFuture = fetchAsync("/movie/now_playing", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbMovie>> upcomingMoviesFuture = fetchAsync("/movie/upcoming", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> onTheAirFuture = fetchAsync("/tv/on_the_air", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> airingTodayFuture = fetchAsync("/tv/airing_today", TV_SHOWS);
+        CompletableFuture.allOf(trendingMoviesFuture, trendingTvShowsFuture, nowPlayingMoviesFuture, upcomingMoviesFuture, onTheAirFuture, airingTodayFuture).join();
 
-        Set<Integer> nowPlayingMovieIds = movieIds(fetch("/movie/now_playing", MOVIES));
-        Set<Integer> upcomingMovieIds = movieIds(fetch("/movie/upcoming", MOVIES));
-        Set<Integer> onTheAirTvShowIds = tvShowIds(fetch("/tv/on_the_air", TV_SHOWS));
-        Set<Integer> airingTodayTvShowIds = tvShowIds(fetch("/tv/airing_today", TV_SHOWS));
-        return new Tmdb.HomePageResponse(
-                mapMovies(trendingMovies, nowPlayingMovieIds, upcomingMovieIds),
-                mapTvShows(trendingTvShows, onTheAirTvShowIds, airingTodayTvShowIds)
-        );
+        List<Tmdb.TmdbMovie> trendingMovies = trendingMoviesFuture.join();
+        List<Tmdb.TmdbTvShow> trendingTvShows = trendingTvShowsFuture.join();
+
+        Set<Integer> nowPlayingMovieIds = movieIds(nowPlayingMoviesFuture.join());
+        Set<Integer> upcomingMovieIds = movieIds(upcomingMoviesFuture.join());
+        Set<Integer> onTheAirTvShowIds = tvShowIds(onTheAirFuture.join());
+        Set<Integer> airingTodayTvShowIds = tvShowIds(airingTodayFuture.join());
+        return new Tmdb.HomePageResponse(mapMovies(trendingMovies, nowPlayingMovieIds, upcomingMovieIds), mapTvShows(trendingTvShows, onTheAirTvShowIds, airingTodayTvShowIds));
     }
 
     public Tmdb.MediaPageResponse getMoviePage() {
-        List<Tmdb.TmdbMovie> popular = fetch("/movie/popular", MOVIES);
-        List<Tmdb.TmdbMovie> trending = fetch("/trending/movie/week", MOVIES);
-        List<Tmdb.TmdbMovie> nowPlaying = fetch("/movie/now_playing", MOVIES);
-        List<Tmdb.TmdbMovie> upcoming = fetch("/movie/upcoming", MOVIES);
-        List<Tmdb.TmdbMovie> topRated = fetch("/movie/top_rated", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbMovie>> popularFuture = fetchAsync("/movie/popular", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbMovie>> trendingFuture = fetchAsync("/trending/movie/week", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbMovie>> nowPlayingFuture = fetchAsync("/movie/now_playing", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbMovie>> upcomingFuture = fetchAsync("/movie/upcoming", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbMovie>> topRatedFuture = fetchAsync("/movie/top_rated", MOVIES);
+        CompletableFuture<List<Tmdb.TmdbGenre>> genresFuture = CompletableFuture.supplyAsync(() -> genres("/genre/movie/list"));
+        CompletableFuture.allOf(popularFuture, trendingFuture, nowPlayingFuture, upcomingFuture, topRatedFuture, genresFuture).join();
+
+        List<Tmdb.TmdbMovie> popular = popularFuture.join();
+        List<Tmdb.TmdbMovie> trending = trendingFuture.join();
+        List<Tmdb.TmdbMovie> nowPlaying = nowPlayingFuture.join();
+        List<Tmdb.TmdbMovie> upcoming = upcomingFuture.join();
+        List<Tmdb.TmdbMovie> topRated = topRatedFuture.join();
 
         Set<Integer> nowPlayingIds = movieIds(nowPlaying);
         Set<Integer> upcomingIds = movieIds(upcoming);
-
         return new Tmdb.MediaPageResponse(
                 popular.stream().findFirst().map(movie -> mapMovie(movie, getMovieStatus(movie.id(), nowPlayingIds, upcomingIds))).orElse(null),
                 mapMovies(trending, nowPlayingIds, upcomingIds),
                 mapMovies(nowPlaying, nowPlayingIds, upcomingIds),
                 mapMovies(upcoming, nowPlayingIds, upcomingIds),
                 mapMovies(topRated, nowPlayingIds, upcomingIds),
-                genres("/genre/movie/list")
+                genresFuture.join()
         );
     }
 
     public Tmdb.MediaPageResponse getTvPage() {
-        List<Tmdb.TmdbTvShow> popular = fetch("/tv/popular", TV_SHOWS);
-        List<Tmdb.TmdbTvShow> trending = fetch("/trending/tv/week", TV_SHOWS);
-        List<Tmdb.TmdbTvShow> onTheAir = fetch("/tv/on_the_air", TV_SHOWS);
-        List<Tmdb.TmdbTvShow> airingToday = fetch("/tv/airing_today", TV_SHOWS);
-        List<Tmdb.TmdbTvShow> topRated = fetch("/tv/top_rated", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> popularFuture = fetchAsync("/tv/popular", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> trendingFuture = fetchAsync("/trending/tv/week", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> onTheAirFuture = fetchAsync("/tv/on_the_air", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> airingTodayFuture = fetchAsync("/tv/airing_today", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbTvShow>> topRatedFuture = fetchAsync("/tv/top_rated", TV_SHOWS);
+        CompletableFuture<List<Tmdb.TmdbGenre>> genresFuture = CompletableFuture.supplyAsync(() -> genres("/genre/tv/list"));
+        CompletableFuture.allOf(popularFuture, trendingFuture, onTheAirFuture,airingTodayFuture, topRatedFuture, genresFuture).join();
+
+        List<Tmdb.TmdbTvShow> popular = popularFuture.join();
+        List<Tmdb.TmdbTvShow> trending = trendingFuture.join();
+        List<Tmdb.TmdbTvShow> onTheAir = onTheAirFuture.join();
+        List<Tmdb.TmdbTvShow> airingToday = airingTodayFuture.join();
+        List<Tmdb.TmdbTvShow> topRated = topRatedFuture.join();
 
         Set<Integer> onTheAirIds = tvShowIds(onTheAir);
         Set<Integer> airingTodayIds = tvShowIds(airingToday);
@@ -92,90 +110,137 @@ public class TmdbService {
                 mapTvShows(onTheAir, onTheAirIds, airingTodayIds),
                 mapTvShows(airingToday, onTheAirIds, airingTodayIds),
                 mapTvShows(topRated, onTheAirIds, airingTodayIds),
-                genres("/genre/tv/list")
+                genresFuture.join()
         );
     }
 
     public Tmdb.DiscoverPageResponse discover(String type, String query, Integer genreId, Integer year, Double minRating, String sortBy, Integer page) {
-        Tmdb.MediaType mediaType = parseMediaType(type);
+        Tmdb.MediaType mediaType;
+        if (type == null || type.isBlank()) mediaType = Tmdb.MediaType.ALL;
+        else {
+            try {
+                mediaType = Tmdb.MediaType.valueOf(type.trim().toUpperCase());
+            } catch (IllegalArgumentException exception) {
+                throw badRequest("Type must be ALL, MOVIE or TV.");
+            }
+        }
 
         int requestedPage = page == null ? 1 : page;
-        String requestedSort = sortBy == null || sortBy.isBlank() ? "popularity.desc" : sortBy;
-
-        if (requestedPage < 1 || requestedPage > MAX_PAGE) throw badRequest("Page must be between 1 and 500");
-        if (year != null && (year < 1870 || year > 2100)) throw badRequest("Year must be between 1870 and 2100");
-        if (minRating != null && (minRating < 0 || minRating > 10)) throw badRequest("Minimum rating must be between 0 and 10");
-        if (!ALLOWED_SORTS.contains(requestedSort)) throw badRequest("Unsupported sort option");
-
+        String requestedSort = sortBy == null || sortBy.isBlank() ? "popularity.desc" : sortBy.trim();
         String normalizedQuery = query == null ? "" : query.trim();
+        validateDiscover(requestedPage, year, minRating, requestedSort);
+
         if (!normalizedQuery.isBlank()) return searchMedia(mediaType, normalizedQuery, genreId, year, minRating, requestedPage);
         return discoverMedia(mediaType, genreId, year, minRating, requestedSort, requestedPage);
     }
 
-    @Contract("_, _, _, _, _, _ -> new")
+    private void validateDiscover(int page, Integer year, Double minRating, String sortBy) {
+        if (page < 1 || page > MAX_PAGE) throw badRequest("Page must be between 1 and 500.");
+        if (year != null && (year < 1870 || year > 2100)) throw badRequest("Year must be between 1870 and 2100.");
+        if (minRating != null && (minRating < 0 || minRating > 10)) throw badRequest("Minimum rating must be between 0 and 10.");
+        if (!ALLOWED_SORTS.contains(sortBy)) throw badRequest("Unsupported sort option.");
+    }
+
     private Tmdb.@NonNull DiscoverPageResponse discoverMedia(Tmdb.MediaType mediaType, Integer genreId, Integer year, Double minRating, String sortBy, int page) {
         if (mediaType == Tmdb.MediaType.ALL) {
             if (genreId != null) throw badRequest("Genre filtering is not supported for type ALL. " + "Select MOVIE or TV.");
-
-            Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> moviePage = fetchDiscover("/discover/movie", movieParams(year, minRating, sortBy, page), MOVIES);
-            Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> tvPage = fetchDiscover("/discover/tv", tvParams(year, minRating, sortBy, page), TV_SHOWS);
-
-            List<Tmdb.DiscoverMediaItemResponse> results = new ArrayList<>();
-
-            if (moviePage.results() != null) moviePage.results().stream().map(this::mapDiscoverMovie).forEach(results::add);
-            if (tvPage.results() != null) tvPage.results().stream().map(this::mapDiscoverTvShow).forEach(results::add);
-
-            results.sort(discoverComparator(sortBy));
-            int totalPages = Math.max(safeInt(moviePage.totalPages()), safeInt(tvPage.totalPages()));
-            int totalResults = safeInt(moviePage.totalResults()) + safeInt(tvPage.totalResults());
-            return new Tmdb.DiscoverPageResponse(page, totalPages, totalResults, results);
+            return discoverAllMedia(year, minRating, sortBy, page);
         }
 
         if (mediaType == Tmdb.MediaType.MOVIE) {
             Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> response = fetchDiscover("/discover/movie", movieParams(year, minRating, sortBy, page, genreId), MOVIES);
             List<Tmdb.DiscoverMediaItemResponse> results = response.results() == null ? List.of() : response.results().stream().map(this::mapDiscoverMovie).toList();
-            return new Tmdb.DiscoverPageResponse(page, safeInt(response.totalPages()), safeInt(response.totalResults()), results);
+            return new Tmdb.DiscoverPageResponse(safeInt(response.page()), safeInt(response.totalPages()), safeInt(response.totalResults()), results);
         }
 
         Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> response = fetchDiscover("/discover/tv", tvParams(year, minRating, sortBy, page, genreId), TV_SHOWS);
         List<Tmdb.DiscoverMediaItemResponse> results = response.results() == null ? List.of() : response.results().stream().map(this::mapDiscoverTvShow).toList();
-        return new Tmdb.DiscoverPageResponse(page, safeInt(response.totalPages()), safeInt(response.totalResults()), results);
+        return new Tmdb.DiscoverPageResponse(safeInt(response.page()), safeInt(response.totalPages()), safeInt(response.totalResults()), results);
     }
 
-    @Contract("_, _, !null, _, _, _ -> fail; _, _, null, _, !null, _ -> fail")
+    private Tmdb.@NonNull DiscoverPageResponse discoverAllMedia(Integer year, Double minRating, String sortBy, int page) {
+        CompletableFuture<Tmdb.TmdbPageResponse<Tmdb.TmdbMovie>> moviesFuture = CompletableFuture.supplyAsync(() -> fetchDiscover("/discover/movie", movieParams(year, minRating, sortBy, page), MOVIES));
+        CompletableFuture<Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow>> tvFuture = CompletableFuture.supplyAsync(() -> fetchDiscover("/discover/tv", tvParams(year, minRating, sortBy, page), TV_SHOWS));
+        CompletableFuture.allOf(moviesFuture, tvFuture).join();
+
+        Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> movieResponse = moviesFuture.join();
+        Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> tvResponse = tvFuture.join();
+        List<Tmdb.DiscoverMediaItemResponse> results = new ArrayList<>();
+
+        addMovies(movieResponse, results);
+        addTvShows(tvResponse, results);
+
+        int totalResults = safeInt(movieResponse.totalResults()) + safeInt(tvResponse.totalResults());
+        int movieTotalPages = Math.min(safeInt(movieResponse.totalPages()), MAX_PAGE);
+        int tvTotalPages = Math.min(safeInt(tvResponse.totalPages()), MAX_PAGE);
+        int totalPages = Math.max(movieTotalPages, tvTotalPages);
+        return new Tmdb.DiscoverPageResponse(page, totalPages, totalResults, List.copyOf(results));
+    }
+
     private Tmdb.@NonNull DiscoverPageResponse searchMedia(Tmdb.MediaType mediaType, String query, Integer genreId, Integer year, Double minRating, int page) {
         if (genreId != null || minRating != null) throw badRequest("Genre and minimum rating filters cannot be combined " + "with text search.");
-        if (mediaType == Tmdb.MediaType.ALL && year != null) throw badRequest("Year filtering is not supported for multi-search. " + "Select MOVIE or TV to search by year.");
+        if (mediaType == Tmdb.MediaType.ALL) return searchAllMedia(query, year, page);
 
         Map<String, Object> params = new HashMap<>();
         params.put("query", query);
         params.put("page", page);
         params.put("include_adult", false);
 
-        if (year != null) {
-            if (mediaType == Tmdb.MediaType.MOVIE) params.put("year", year);
-            else if (mediaType == Tmdb.MediaType.TV) params.put("first_air_date_year", year);
-        }
-
         if (mediaType == Tmdb.MediaType.MOVIE) {
+            if (year != null) params.put("year", year);
             Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> response = fetchDiscover("/search/movie", params, MOVIES);
             List<Tmdb.DiscoverMediaItemResponse> results = response.results() == null ? List.of() : response.results().stream().map(this::mapDiscoverMovie).toList();
             return new Tmdb.DiscoverPageResponse(safeInt(response.page()), safeInt(response.totalPages()), safeInt(response.totalResults()), results);
         }
 
-        if (mediaType == Tmdb.MediaType.TV) {
-            Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> response = fetchDiscover("/search/tv", params, TV_SHOWS);
-            List<Tmdb.DiscoverMediaItemResponse> results = response.results() == null ? List.of() : response.results().stream().map(this::mapDiscoverTvShow).toList();
-            return new Tmdb.DiscoverPageResponse(safeInt(response.page()), safeInt(response.totalPages()), safeInt(response.totalResults()), results);
-        }
-
-        Tmdb.TmdbPageResponse<Tmdb.TmdbMultiSearchItem> response = fetchDiscover("/search/multi", params, MULTI_SEARCH);
-        List<Tmdb.DiscoverMediaItemResponse> results = response.results() == null ? List.of() : response.results().stream()
-                .filter(item -> "movie".equals(item.mediaType()) || "tv".equals(item.mediaType()))
-                .map(item -> mapMultiSearchItem(item, "movie".equals(item.mediaType()) ? Tmdb.MediaType.MOVIE : Tmdb.MediaType.TV))
-                .toList();
-
+        if (year != null) params.put("first_air_date_year", year);
+        Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> response = fetchDiscover("/search/tv", params, TV_SHOWS);
+        List<Tmdb.DiscoverMediaItemResponse> results = response.results() == null ? List.of() : response.results().stream().map(this::mapDiscoverTvShow).toList();
         return new Tmdb.DiscoverPageResponse(safeInt(response.page()), safeInt(response.totalPages()), safeInt(response.totalResults()), results);
+    }
+
+    private Tmdb.@NonNull DiscoverPageResponse searchAllMedia(String query, Integer year, int page) {
+        Map<String, Object> movieParams = new HashMap<>();
+        movieParams.put("query", query);
+        movieParams.put("page", page);
+        movieParams.put("include_adult", false);
+
+        if (year != null) movieParams.put("year", year);
+
+        Map<String, Object> tvParams = new HashMap<>();
+        tvParams.put("query", query);
+        tvParams.put("page", page);
+        tvParams.put("include_adult", false);
+
+        if (year != null) tvParams.put("first_air_date_year", year);
+
+        CompletableFuture<Tmdb.TmdbPageResponse<Tmdb.TmdbMovie>> moviesFuture = CompletableFuture.supplyAsync(() -> fetchDiscover("/search/movie", movieParams, MOVIES));
+        CompletableFuture<Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow>> tvFuture = CompletableFuture.supplyAsync(() -> fetchDiscover("/search/tv", tvParams, TV_SHOWS));
+        CompletableFuture.allOf(moviesFuture, tvFuture).join();
+
+        Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> movieResponse = moviesFuture.join();
+        Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> tvResponse = tvFuture.join();
+        List<Tmdb.DiscoverMediaItemResponse> results = new ArrayList<>();
+
+        addMovies(movieResponse, results);
+        addTvShows(tvResponse, results);
+
+        int totalResults = safeInt(movieResponse.totalResults()) + safeInt(tvResponse.totalResults());
+        int totalPages = Math.clamp(safeInt(movieResponse.totalPages()), safeInt(tvResponse.totalPages()), MAX_PAGE);
+        return new Tmdb.DiscoverPageResponse(page, totalPages, totalResults, List.copyOf(results));
+    }
+
+    private void addMovies(Tmdb.@NonNull TmdbPageResponse<Tmdb.TmdbMovie> response, List<Tmdb.DiscoverMediaItemResponse> results) {
+        if (response.results() != null) response.results().stream().map(this::mapDiscoverMovie).forEach(results::add);
+    }
+
+    private void addTvShows(Tmdb.@NonNull TmdbPageResponse<Tmdb.TmdbTvShow> response, List<Tmdb.DiscoverMediaItemResponse> results) {
+        if (response.results() != null) response.results().stream().map(this::mapDiscoverTvShow).forEach(results::add);
+    }
+
+    @Contract("_, _ -> new")
+    private <T> @NonNull CompletableFuture<List<T>> fetchAsync(String endpoint, ParameterizedTypeReference<Tmdb.TmdbPageResponse<T>> type) {
+        return CompletableFuture.supplyAsync(() -> fetch(endpoint, type));
     }
 
     private <T> List<T> fetch(String endpoint, ParameterizedTypeReference<Tmdb.TmdbPageResponse<T>> type) {
@@ -190,7 +255,7 @@ public class TmdbService {
         return response;
     }
 
-    private java.net.@NonNull URI buildUri(@NonNull UriBuilder uriBuilder, String endpoint, @NonNull Map<String, Object> params) {
+    private @NonNull URI buildUri(@NonNull UriBuilder uriBuilder, String endpoint, @NonNull Map<String, Object> params) {
         UriBuilder builder = uriBuilder.path(endpoint).queryParam("language", LANGUAGE);
         params.forEach(builder::queryParam);
         return builder.build();
@@ -273,29 +338,6 @@ public class TmdbService {
         );
     }
 
-    @Contract("_, _ -> new")
-    private Tmdb.@NonNull DiscoverMediaItemResponse mapMultiSearchItem(Tmdb.@NonNull TmdbMultiSearchItem item, Tmdb.MediaType mediaType) {
-        boolean movie = mediaType == Tmdb.MediaType.MOVIE;
-        return new Tmdb.DiscoverMediaItemResponse(
-                item.id(), movie ? item.title() : item.name(), movie ? item.originalTitle() : item.originalName(),
-                item.originalLanguage(), item.posterPath(), item.backdropPath(), item.overview(),
-                movie ? item.releaseDate() : item.firstAirDate(), item.voteAverage(), item.voteCount(),
-                item.popularity(), item.adult(), item.video(), item.genreIds(), mediaType
-        );
-    }
-
-    private @NonNull Comparator<Tmdb.DiscoverMediaItemResponse> discoverComparator(@NonNull String sortBy) {
-        return switch (sortBy) {
-            case "popularity.asc" -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::popularity, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "vote_average.desc" -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::voteAverage, Comparator.nullsLast(Comparator.reverseOrder()));
-            case "vote_average.asc" -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::voteAverage, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "release_date.desc" -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::releaseDate, Comparator.nullsLast(Comparator.reverseOrder()));
-            case "release_date.asc" -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::releaseDate, Comparator.nullsLast(Comparator.naturalOrder()));
-            case "title.asc" -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::title, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER));
-            default -> Comparator.comparing(Tmdb.DiscoverMediaItemResponse::popularity, Comparator.nullsLast(Comparator.reverseOrder()));
-        };
-    }
-
     private Set<Integer> movieIds(@NonNull List<Tmdb.TmdbMovie> movies) {
         return movies.stream().map(Tmdb.TmdbMovie::id).collect(Collectors.toSet());
     }
@@ -339,18 +381,9 @@ public class TmdbService {
     private Tmdb.@NonNull MediaItemResponse mapTvShow(Tmdb.@NonNull TmdbTvShow show, Tmdb.AvailabilityStatus status) {
         return new Tmdb.MediaItemResponse(
                 show.id(), show.name(), show.originalName(), show.originalLanguage(), show.posterPath(),
-                show.backdropPath(), show.overview(), show.firstAirDate(), show.voteAverage(), show.voteCount(),
-                show.popularity(), null, null, status, show.genreIds()
+                show.backdropPath(), show.overview(), show.firstAirDate(), show.voteAverage(),
+                show.voteCount(), show.popularity(), null, null, status, show.genreIds()
         );
-    }
-
-    private Tmdb.MediaType parseMediaType(String type) {
-        if (type == null || type.isBlank()) return Tmdb.MediaType.ALL;
-        try {
-            return Tmdb.MediaType.valueOf(type.trim().toUpperCase());
-        } catch (IllegalArgumentException exception) {
-            throw badRequest("Type must be ALL, MOVIE or TV.");
-        }
     }
 
     private int safeInt(Integer value) {

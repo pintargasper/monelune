@@ -1,6 +1,6 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged, switchMap, finalize, Observable, } from 'rxjs';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, finalize, Observable } from 'rxjs';
 import { TmdbService } from '../../core/services/tmdb.service';
 import { IDiscoverMediaItem, IDiscoverPageResponse, IDiscoverParams, } from '../../core/models/media.models';
 import { MediaGrid } from './components/media-grid/media-grid';
@@ -23,13 +23,22 @@ export interface IDiscoverFilters {
   templateUrl: './discover.html',
   styleUrl: './discover.scss',
 })
-export class Discover implements OnInit {
+export class Discover implements OnInit, OnDestroy {
 
   private readonly tmdbService: TmdbService = inject(TmdbService);
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
   private readonly router: Router = inject(Router);
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   private readonly searchSubject: Subject<string> = new Subject<string>();
+  private readonly allowedSorts: string[] = [
+    'popularity.desc', 'popularity.asc', 'vote_average.desc', 'vote_average.asc',
+    'release_date.desc', 'release_date.asc', 'title.asc',
+  ];
+
+  private routeSubscription?: Subscription;
+  private searchSubscription?: Subscription;
+  private requestSubscription?: Subscription;
+  private requestId: number = 0;
 
   type: DiscoverType = 'all';
   query: string = '';
@@ -51,62 +60,133 @@ export class Discover implements OnInit {
   error: boolean = false;
 
   ngOnInit(): void {
-    this.initializeQueryParams();
     this.initializeSearch();
-    this.loadDiscover();
+    this.initializeQueryParams();
+  }
+
+  ngOnDestroy(): void {
+    this.routeSubscription?.unsubscribe();
+    this.searchSubscription?.unsubscribe();
+    this.requestSubscription?.unsubscribe();
+    this.searchSubject.complete();
   }
 
   private initializeQueryParams(): void {
-    this.route.queryParams.subscribe((params: Params): void => {
-      const type: any = params['type'];
-
-      this.type = type === 'movie' || type === 'tv' || type === 'all' ? type : 'all';
-      this.query = params['query'] ?? '';
-
-      const sort: any = params['sort'];
-      if (sort === 'trending') this.filters.sortBy = 'popularity.desc';
-      else if (sort === 'rating') this.filters.sortBy = 'vote_average.desc';
-      else if (sort) this.filters.sortBy = sort;
-
-      const genre: number = Number(params['genre']);
-      this.filters.genreId = Number.isInteger(genre) && genre > 0 ? genre : null;
-      this.page = 1;
+    this.routeSubscription = this.route.queryParams.subscribe((params: Params): void => {
+      this.type = this.parseType(params['type']);
+      this.query = this.parseQuery(params['query']);
+      this.filters = {
+        genreId: this.parseNumber(params['genreId'] ?? params['genre']),
+        year: this.parseYear(params['year']),
+        minRating: this.parseRating(params['minRating']),
+        sortBy: this.parseSort(params['sortBy'] ?? params['sort']),
+      };
+      this.loadDiscover();
     });
+  }
+
+  private parseType(value: unknown): DiscoverType {
+    const type: string = String(value ?? 'all').toLowerCase();
+    if (type === 'movie' || type === 'tv') return type;
+    return 'all';
+  }
+
+  private parseQuery(value: unknown): string {
+    return typeof value === 'string' ? value.trim() : '';
+  }
+
+  private parseNumber(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') return null;
+    const number: number = Number(value);
+    return Number.isInteger(number) && number > 0 ? number : null;
+  }
+
+  private parseYear(value: unknown): number | null {
+    const year: number | null = this.parseNumber(value);
+    return year !== null && year >= 1870 && year <= 2100 ? year : null;
+  }
+
+  private parseRating(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') return null;
+    const rating: number = Number(value);
+    return Number.isFinite(rating) && rating >= 0 && rating <= 10 ? rating : null;
+  }
+
+  private parseSort(value: unknown): string {
+    if (!value) return 'popularity.desc';
+    if (value === 'trending') return 'popularity.desc';
+    if (value === 'rating') return 'vote_average.desc';
+
+    const sort: string = String(value);
+    return this.allowedSorts.includes(sort) ? sort : 'popularity.desc';
   }
 
   private initializeSearch(): void {
-    this.searchSubject.pipe(debounceTime(400), distinctUntilChanged(), switchMap((query: string): Observable<IDiscoverPageResponse> => {
-      this.query = query;
-      this.page = 1;
-      return this.fetchDiscover(1);
-    })).subscribe((response: IDiscoverPageResponse): void => {
-      this.handleResponse(response, false);
-    });
+    this.searchSubscription = this.searchSubject
+      .pipe(debounceTime(400), distinctUntilChanged())
+      .subscribe((query: string): void => {
+        this.query = query.trim();
+        this.updateUrl();
+      });
   }
 
   onSearchChange(query: string): void {
+    this.query = query;
     this.searchSubject.next(query);
   }
 
   onTypeChange(type: DiscoverType): void {
     if (this.type === type) return;
     this.type = type;
-    this.page = 1;
+
+    if (type === 'all') {
+      this.filters = {
+        ...this.filters,
+        genreId: null,
+      };
+    }
     this.updateUrl();
-    this.loadDiscover();
   }
 
   onFiltersChange(filters: IDiscoverFilters): void {
     this.filters = { ...filters };
-    this.loadDiscover();
+    if (this.type === 'all') this.filters.genreId = null;
+    this.updateUrl();
   }
 
-  onLoadMore(): void {
-    if (this.loading || this.error || this.totalPages === 0 || this.page >= this.totalPages) return;
-    this.loadNextPage();
+  onResetFilters(): void {
+    this.filters = {
+      genreId: null,
+      year: null,
+      minRating: null,
+      sortBy: 'popularity.desc',
+    };
+    this.query = '';
+    this.searchSubject.next('');
+    this.updateUrl();
+  }
+
+  private updateUrl(): void {
+    const queryParams: Params = {
+      type: this.type,
+    };
+
+    const normalizedQuery: string = this.query.trim();
+    if (normalizedQuery) queryParams['query'] = normalizedQuery;
+    if (!normalizedQuery && this.filters.genreId !== null && this.type !== 'all') queryParams['genreId'] = this.filters.genreId;
+    if (this.filters.year !== null && (!normalizedQuery || this.type !== 'all')) queryParams['year'] = this.filters.year;
+    if (!normalizedQuery && this.filters.minRating !== null) queryParams['minRating'] = this.filters.minRating;
+    if (!normalizedQuery && this.filters.sortBy !== 'popularity.desc') queryParams['sortBy'] = this.filters.sortBy;
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams,
+      replaceUrl: true,
+    }).then((_: boolean): null => null);
   }
 
   private loadDiscover(): void {
+    this.cancelCurrentRequest();
     this.page = 1;
     this.results = [];
     this.totalPages = 0;
@@ -114,36 +194,45 @@ export class Discover implements OnInit {
     this.loading = true;
     this.error = false;
 
-    this.fetchDiscover(1).pipe(finalize((): void => {
+    const currentRequestId: number = ++this.requestId;
+    this.requestSubscription = this.fetchDiscover(1).pipe(finalize((): void => {
+      if (currentRequestId !== this.requestId) return;
       this.loading = false;
       this.cdr.markForCheck();
     })).subscribe({
       next: (response: IDiscoverPageResponse): void => {
+        if (currentRequestId !== this.requestId) return;
         this.handleResponse(response, false);
       },
       error: (): void => {
+        if (currentRequestId !== this.requestId) return;
         this.error = true;
         this.cdr.markForCheck();
-      },
+      }
     });
   }
 
   private loadNextPage(): void {
-    const nextPage: number = this.page + 1;
+    if (this.loading || this.error || this.totalPages === 0 || this.page >= this.totalPages) return;
+    const currentRequestId: number = ++this.requestId;
+
     this.loading = true;
     this.error = false;
-
-    this.fetchDiscover(nextPage).pipe(finalize((): void => {
-      this.loading = false;
-      this.cdr.markForCheck();
-    })).subscribe({
+    this.requestSubscription = this.fetchDiscover(this.page + 1).pipe(
+      finalize((): void => {
+        if (currentRequestId !== this.requestId) return;
+        this.loading = false;
+        this.cdr.markForCheck();
+      })).subscribe({
       next: (response: IDiscoverPageResponse): void => {
+        if (currentRequestId !== this.requestId) return;
         this.handleResponse(response, true);
       },
       error: (): void => {
+        if (currentRequestId !== this.requestId) return;
         this.error = true;
         this.cdr.markForCheck();
-      },
+      }
     });
   }
 
@@ -151,16 +240,25 @@ export class Discover implements OnInit {
     const params: IDiscoverParams = {
       type: this.type,
       page,
-      sortBy: this.filters.sortBy,
     };
 
-    if (this.query.trim()) params.query = this.query.trim();
-    else {
-      if (this.filters.genreId !== null) params.genreId = this.filters.genreId;
-      if (this.filters.year !== null && this.type !== 'all') params.year = this.filters.year;
-      if (this.filters.minRating !== null) params.minRating = this.filters.minRating;
+    const normalizedQuery: string = this.query.trim();
+    if (normalizedQuery) {
+      params.query = normalizedQuery;
+      if (this.filters.year !== null) params.year = this.filters.year;
+      return this.tmdbService.getDiscoverPage(params);
     }
+
+    params.sortBy = this.filters.sortBy;
+
+    if (this.filters.genreId !== null && this.type !== 'all') params.genreId = this.filters.genreId;
+    if (this.filters.year !== null) params.year = this.filters.year;
+    if (this.filters.minRating !== null) params.minRating = this.filters.minRating;
     return this.tmdbService.getDiscoverPage(params);
+  }
+
+  onLoadMore(): void {
+    this.loadNextPage();
   }
 
   private handleResponse(response: IDiscoverPageResponse, append: boolean): void {
@@ -172,25 +270,9 @@ export class Discover implements OnInit {
     this.cdr.markForCheck();
   }
 
-  private updateUrl(): void {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        type: this.type,
-      },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    }).then((_: boolean): null => null);
-  }
-
-  onResetFilters(): void {
-    this.filters = {
-      genreId: null,
-      year: null,
-      minRating: null,
-      sortBy: 'popularity.desc',
-    };
-    this.query = '';
-    this.loadDiscover();
+  private cancelCurrentRequest(): void {
+    this.requestId++;
+    this.requestSubscription?.unsubscribe();
+    this.requestSubscription = undefined;
   }
 }

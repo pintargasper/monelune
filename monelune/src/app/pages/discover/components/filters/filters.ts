@@ -85,7 +85,6 @@ export class Filters {
   get genres(): IGenreOption[] {
     if (this.type === 'movie') return this.movieGenres;
     if (this.type === 'tv') return this.tvGenres;
-
     return [];
   }
 
@@ -94,6 +93,14 @@ export class Filters {
   }
 
   get ratingDisabled(): boolean {
+    return this.searchActive;
+  }
+
+  get yearDisabled(): boolean {
+    return this.searchActive && this.type === 'all';
+  }
+
+  get sortDisabled(): boolean {
     return this.searchActive;
   }
 
