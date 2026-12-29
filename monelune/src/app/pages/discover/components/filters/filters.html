@@ -4,7 +4,6 @@
       <i class="bi bi-sliders"></i>
       <span>Filters</span>
     </div>
-
     @if (hasActiveFilters) {
       <button type="button" class="reset-button" (click)="onReset()">
         <i class="bi bi-arrow-counterclockwise"></i>
@@ -15,44 +14,97 @@
 
   <div class="filters-controls">
     <div class="filter-group">
-      <label for="discover-genre"><i class="bi bi-tags"></i>Genre</label>
-      <select id="discover-genre" class="form-select" [disabled]="genreDisabled" (change)="onGenreChange($event)">
-        <option value="" [selected]="filters.genreId === null">All genres</option>
-        @for (genre of genres; track genre.id) {
-          <option [value]="genre.id" [selected]="filters.genreId === genre.id">{{ genre.name }}</option>
-        }
-      </select>
+      <label><i class="bi bi-tags"></i>Genre</label>
+      <div class="dropdown">
+        <button type="button" class="filter-select-trigger dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="true" [disabled]="genreDisabled" aria-expanded="false">
+          <span>
+            @if (filters.genreId === null) {
+              All genres
+            } @else {
+              {{ genres.find(g => g.id === filters.genreId)?.name ?? 'All genres' }}
+            }
+          </span>
+        </button>
+        <ul class="dropdown-menu filter-dropdown-menu">
+          <li>
+            <button type="button" class="dropdown-item" [class.active]="filters.genreId === null" (click)="onGenreChange($any({ target: { value: '' } }))">
+              All genres
+            </button>
+          </li>
+          @for (genre of genres; track genre.id) {
+            <li>
+              <button type="button" class="dropdown-item" [class.active]="filters.genreId === genre.id" (click)="onGenreChange($any({ target: { value: genre.id } }))">
+                {{ genre.name }}
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
 
     <div class="filter-group">
-      <label for="discover-year"><i class="bi bi-calendar3"></i>Release year</label>
-      <select id="discover-year" class="form-select" [disabled]="yearDisabled" (change)="onYearChange($event)">
-        <option value="" [selected]="filters.year === null">Any year</option>
-        @for (year of years; track year) {
-          <option [value]="year" [selected]="filters.year === year">{{ year }}</option>
-        }
-      </select>
+      <label><i class="bi bi-calendar3"></i>Release year</label>
+      <div class="dropdown">
+        <button type="button" class="filter-select-trigger dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="true" [disabled]="yearDisabled" aria-expanded="false">
+          <span>{{ filters.year === null ? 'Any year' : filters.year }}</span>
+        </button>
+        <ul class="dropdown-menu filter-dropdown-menu">
+          <li>
+            <button type="button" class="dropdown-item" [class.active]="filters.year === null" (click)="onYearChange($any({ target: { value: '' } }))">
+              Any year
+            </button>
+          </li>
+
+          @for (year of years; track year) {
+            <li>
+              <button type="button" class="dropdown-item" [class.active]="filters.year === year" (click)="onYearChange($any({ target: { value: year } }))">
+                {{ year }}
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
 
     <div class="filter-group">
-      <label for="discover-rating"><i class="bi bi-star"></i>Minimum rating</label>
-      <select id="discover-rating" class="form-select" [disabled]="ratingDisabled" (change)="onRatingChange($event)">
-        <option value="" [selected]="filters.minRating === null">Any rating</option>
-        <option value="5" [selected]="filters.minRating === 5">5.0+</option>
-        <option value="6" [selected]="filters.minRating === 6">6.0+</option>
-        <option value="7" [selected]="filters.minRating === 7">7.0+</option>
-        <option value="8" [selected]="filters.minRating === 8">8.0+</option>
-        <option value="9" [selected]="filters.minRating === 9">9.0+</option>
-      </select>
+      <label><i class="bi bi-star"></i>Minimum rating</label>
+      <div class="dropdown">
+        <button type="button" class="filter-select-trigger dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="true" [disabled]="ratingDisabled" aria-expanded="false">
+          <span>{{ filters.minRating === null ? 'Any rating' : filters.minRating + '.0+' }}</span>
+        </button>
+        <ul class="dropdown-menu filter-dropdown-menu">
+          <li>
+            <button type="button" class="dropdown-item" [class.active]="filters.minRating === null" (click)="onRatingChange($any({ target: { value: '' } }))">
+              Any rating
+            </button>
+          </li>
+          @for (rating of [5, 6, 7, 8, 9]; track rating) {
+            <li>
+              <button type="button" class="dropdown-item" [class.active]="filters.minRating === rating" (click)="onRatingChange($any({ target: { value: rating } }))">
+                {{ rating }}.0+
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
 
     <div class="filter-group sort-group">
-      <label for="discover-sort"><i class="bi bi-sort-down"></i>Sort by</label>
-      <select id="discover-sort" class="form-select" [disabled]="sortDisabled" (change)="onSortChange($event)">
-        @for (option of sortOptions; track option.value) {
-          <option [value]="option.value" [selected]="filters.sortBy === option.value">{{ option.label }}</option>
-        }
-      </select>
+      <label><i class="bi bi-sort-down"></i>Sort by</label>
+      <div class="dropdown">
+        <button type="button" class="filter-select-trigger dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="true" [disabled]="sortDisabled" aria-expanded="false">
+          <span>{{ sortOptions.find(o => o.value === filters.sortBy)?.label ?? 'Popularity' }}</span>
+        </button>
+        <ul class="dropdown-menu filter-dropdown-menu">
+          @for (option of sortOptions; track option.value) {
+            <li>
+              <button type="button" class="dropdown-item" [class.active]="filters.sortBy === option.value" (click)="onSortChange($any({ target: { value: option.value } }))">
+                {{ option.label }}
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
     </div>
   </div>
 

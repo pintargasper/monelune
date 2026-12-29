@@ -69,24 +69,43 @@
     }
   }
 
-  .form-select {
+  .dropdown {
+    position: relative;
+    width: 100%;
+  }
+
+  .filter-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
     height: 42px;
     padding: 0 35px 0 12px;
+    overflow: hidden;
     color: var(--ml-text);
     background-color: var(--ml-surface);
     border: 1px solid var(--ml-border);
     border-radius: var(--ml-radius-sm);
     font-size: 12px;
+    text-align: left;
     cursor: pointer;
     transition: border-color var(--ml-transition), background var(--ml-transition);
 
-    &:focus {
-      border-color: var(--ml-primary);
-      box-shadow: 0 0 0 3px var(--ml-focus-ring);
+    &::after {
+      position: absolute;
+      right: 12px;
+      margin: 0;
+      border-top-color: var(--ml-text-muted);
     }
 
     &:hover:not(:disabled) {
       border-color: var(--ml-border-strong);
+    }
+
+    &:focus,
+    &.show {
+      border-color: var(--ml-primary);
+      box-shadow: 0 0 0 3px var(--ml-focus-ring);
     }
 
     &:disabled {
@@ -94,9 +113,61 @@
       cursor: not-allowed;
     }
 
-    option {
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.filter-dropdown-menu {
+  width: 100%;
+  max-height: 210px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin-top: 5px !important;
+  padding: 5px;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius-sm);
+  box-shadow: 0 8px 24px var(--ml-shadow-dropdown);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ml-text-muted) transparent;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--ml-text-muted);
+    border-radius: 10px;
+  }
+
+  .dropdown-item {
+    min-height: 32px;
+    padding: 7px 10px;
+    color: var(--ml-text-secondary);
+    background: transparent;
+    border-radius: 5px;
+    font-size: 12px;
+    line-height: 1.4;
+    transition: color var(--ml-transition), background var(--ml-transition);
+
+    &:hover,
+    &:focus {
       color: var(--ml-text);
-      background: var(--ml-surface);
+      background: var(--ml-primary-soft);
+    }
+
+    &.active {
+      color: var(--ml-primary);
+      background: var(--ml-primary-soft);
+      font-weight: 600;
     }
   }
 }
@@ -135,8 +206,14 @@
       font-size: 11px;
     }
 
-    .form-select {
+    .filter-select-trigger {
       height: 40px;
+      font-size: 11px;
+    }
+  }
+
+  .filter-dropdown-menu {
+    .dropdown-item {
       font-size: 11px;
     }
   }

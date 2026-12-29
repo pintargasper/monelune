@@ -1,13 +1,13 @@
 <article class="media-card">
   <div class="media-poster">
-    <img [src]="posterUrl" [alt]="item.title + ' poster'" loading="lazy"/>
+    <img [src]="posterUrl" [alt]="item.title + ' poster'" loading="lazy" (error)="onPosterError($event)"/>
 
     @if (status) {
       <span
-      class="media-status"
-      [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
-      [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
-    >
+        class="media-status"
+        [class.now-playing]="status === 'NOW IN CINEMAS' || status === 'NOW AIRING'"
+        [class.coming-soon]="status === 'COMING SOON' || status === 'AIRING SOON'"
+      >
         {{ status }}
       </span>
     }
@@ -22,15 +22,14 @@
       <div class="media-overlay-content">
         <h3>{{ item.title }}</h3>
         <div class="media-overlay-meta">
-          <span>
-            <i class="bi bi-calendar3"></i>
-            {{ year }}
-          </span>
+          <span><i class="bi bi-calendar3"></i>{{ year }}</span>
           @if (hasTmdbRating) {
             <span><i class="bi bi-star-fill"></i>{{ item.voteAverage | number:'1.1-1' }}</span>
           }
         </div>
-        <p class="media-overview">{{ item.overview || 'No description available.' }}</p>
+        <p class="media-overview">
+          {{ item.overview || 'No description available.' }}
+        </p>
       </div>
     </div>
   </div>

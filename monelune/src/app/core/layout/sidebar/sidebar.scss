@@ -1,10 +1,19 @@
 .sidebar {
+  position: sticky;
+  top: 82px;
+  align-self: flex-start;
+  flex: 0 0 245px;
+  box-sizing: border-box;
   width: 245px;
   min-width: 245px;
-  height: 100%;
+  height: calc(100vh - 82px);
+  max-height: calc(100vh - 82px);
   padding: 28px 18px;
   border-right: 1px solid var(--ml-border);
   background: var(--ml-background);
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 100;
 }
 
 .sidebar-navigation {
@@ -40,6 +49,7 @@
   font-weight: 500;
   text-decoration: none;
   transition: color 0.2s ease;
+
   i {
     width: 19px;
     font-size: 1.05rem;
