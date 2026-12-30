@@ -1,23 +1,36 @@
-<aside class="sidebar">
-  @if (currentUser$ | async; as user) {
-    <section class="sidebar-welcome">
-      <span class="sidebar-welcome-label">WELCOME BACK</span>
-      <span class="sidebar-welcome-name">{{ user.username }}</span>
-    </section>
-  }
+@if (isMobileOpen()) {
+  <button type="button" class="sidebar-backdrop" (click)="closeSidebar()" aria-label="Close sidebar"></button>
+}
+
+<aside id="main-sidebar" class="sidebar" [class.sidebar-open]="isMobileOpen()">
+  <div class="sidebar-header">
+    <button type="button" class="sidebar-toggle" (click)="toggleMobileSidebar()" [attr.aria-expanded]="isMobileOpen()" aria-controls="main-sidebar" [attr.aria-label]="isMobileOpen() ? 'Collapse sidebar' : 'Expand sidebar'">
+      <i class="bi" [class.bi-layout-sidebar-inset]="isMobileOpen()" [class.bi-layout-sidebar]="!isMobileOpen()"></i>
+      @if (isMobileOpen()) {
+        <span class="sidebar-toggle-label">Close</span>
+      }
+    </button>
+
+    @if (currentUser$ | async; as user) {
+      <section class="sidebar-welcome">
+        <span class="sidebar-welcome-label">WELCOME BACK</span>
+        <span class="sidebar-welcome-name">{{ user.username }}</span>
+      </section>
+    }
+  </div>
 
   <nav class="sidebar-navigation">
     <section class="sidebar-section">
       <span class="sidebar-section-title">Discover</span>
-      <a routerLink="/discover" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+      <a routerLink="/discover" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" (click)="closeSidebar()">
         <i class="bi bi-compass"></i>
         <span>Explore</span>
       </a>
-      <a routerLink="/movies" routerLinkActive="active" class="sidebar-link">
+      <a routerLink="/movies" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
         <i class="bi bi-film"></i>
         <span>Movies</span>
       </a>
-      <a routerLink="/tv-shows" routerLinkActive="active" class="sidebar-link">
+      <a routerLink="/tv-shows" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
         <i class="bi bi-tv"></i>
         <span>TV Shows</span>
       </a>
@@ -26,21 +39,29 @@
     @if (currentUser$ | async) {
       <section class="sidebar-section">
         <span class="sidebar-section-title">My Collection</span>
-        <a routerLink="/library" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/library" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <i class="bi bi-collection-play"></i>
           <span>Library</span>
         </a>
-        <a routerLink="/watchlist" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/watchlist" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <i class="bi bi-bookmark"></i>
           <span>Watchlist</span>
         </a>
-        <a routerLink="/watched" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/watched" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <i class="bi bi-eye"></i>
           <span>Watched</span>
         </a>
-        <a routerLink="/ratings" routerLinkActive="active" class="sidebar-link">
+        <a routerLink="/ratings" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <i class="bi bi-star"></i>
           <span>Ratings</span>
+        </a>
+      </section>
+
+      <section class="sidebar-section">
+        <span class="sidebar-section-title">Account</span>
+        <a routerLink="/settings" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+          <i class="bi bi-gear"></i>
+          <span>Settings</span>
         </a>
       </section>
     }
