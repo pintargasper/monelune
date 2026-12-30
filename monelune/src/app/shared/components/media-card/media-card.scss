@@ -105,7 +105,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
   opacity: 0;
   visibility: hidden;
   transform: translateX(8px);
@@ -275,7 +275,7 @@
   .media-card-actions {
     top: 43px;
     right: 7px;
-    gap: 6px;
+    gap: 3px;
   }
 
   .media-action {
