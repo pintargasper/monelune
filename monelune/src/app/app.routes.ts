@@ -1,54 +1,54 @@
 import { Routes } from '@angular/router';
-
 import { Landing } from './pages/landing/landing';
 import { Media } from './pages/media/media';
 import { SignIn } from './pages/auth/sign-in/sign-in';
 import { Register } from './pages/auth/register/register';
 import { Discover } from './pages/discover/discover';
 import { Layout } from './core/layout/layout/layout';
+import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
   {
     path: '',
     component: Landing,
-    pathMatch: 'full',
+    pathMatch: 'full'
   },
   {
     path: 'login',
     component: SignIn,
+    canActivate: [guestGuard]
   },
   {
     path: 'register',
     component: Register,
+    canActivate: [guestGuard]
   },
-
   {
     path: '',
     component: Layout,
     children: [
       {
         path: 'discover',
-        component: Discover,
+        component: Discover
       },
       {
         path: 'movies',
         component: Media,
         data: {
-          mediaType: 'movie',
+          mediaType: 'movie'
         },
       },
       {
         path: 'tv-shows',
         component: Media,
         data: {
-          mediaType: 'tv',
+          mediaType: 'tv'
         },
       },
     ],
   },
-
   {
     path: '**',
-    redirectTo: '',
+    redirectTo: ''
   },
 ];

@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { Observable } from 'rxjs';
-import { UserResponse } from '../../models/auth.models';
+import { IUserResponse } from '../../models/auth.models';
 
 @Component({
   selector: 'app-sidebar',
@@ -15,5 +15,5 @@ import { UserResponse } from '../../models/auth.models';
 export class Sidebar {
 
   private readonly authService: AuthService = inject(AuthService);
-  readonly currentUser$: Observable<UserResponse | null> = this.authService.currentUser$;
+  readonly currentUser$: Observable<IUserResponse | null> = this.authService.currentUser$;
 }

@@ -27,8 +27,12 @@
         </ul>
 
         <div class="navbar-actions">
-          <a class="login-link" routerLink="/login" (click)="closeMenu()">Sign in</a>
-          <a class="btn btn-primary signup-button" routerLink="/register" (click)="closeMenu()">Get Started</a>
+          @if (currentUser$ | async; as user) {
+            <a class="login-link" routerLink="/discover" (click)="closeMenu()">Welcome back {{ user.username }}</a>
+          } @else {
+            <a class="login-link" routerLink="/login" (click)="closeMenu()">Sign in</a>
+            <a class="btn btn-primary signup-button" routerLink="/register" (click)="closeMenu()">Get Started</a>
+          }
         </div>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModu
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { ApiErrorResponse, AUTH_ERROR_MESSAGES, RegisterRequest, } from '../../../core/models/auth.models';
+import { IApiErrorResponse, AUTH_ERROR_MESSAGES, IRegisterRequest, } from '../../../core/models/auth.models';
 
 interface IRegisterForm {
   username: FormControl<string>;
@@ -80,7 +80,7 @@ export class Register {
       return;
     }
 
-    const request: RegisterRequest = {
+    const request: IRegisterRequest = {
       username: this.username.value.trim(),
       email: this.email.value.trim(),
       password: this.password.value,
@@ -121,7 +121,7 @@ export class Register {
       return;
     }
 
-    const apiError = error.error as ApiErrorResponse | null;
+    const apiError = error.error as IApiErrorResponse | null;
     if (!apiError?.code) {
       this.formMessage.set(AUTH_ERROR_MESSAGES.HTTP_ERROR);
       return;

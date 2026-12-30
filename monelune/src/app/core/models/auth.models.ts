@@ -1,15 +1,15 @@
-export interface LoginRequest {
+export interface ILoginRequest {
   identifier: string;
   password: string;
 }
 
-export interface RegisterRequest {
+export interface IRegisterRequest {
   username: string;
   email: string;
   password: string;
 }
 
-export interface UserResponse {
+export interface IUserResponse {
   id: string;
   username: string;
   email: string;
@@ -18,14 +18,14 @@ export interface UserResponse {
   createdAt: string;
 }
 
-export interface AuthResponse {
+export interface IAuthResponse {
   accessToken: string;
   tokenType: string;
   expiresIn: number;
-  user: UserResponse;
+  user: IUserResponse;
 }
 
-export interface CsrfTokenResponse {
+export interface ICsrfTokenResponse {
   token: string;
   parameterName: string;
   headerName: string;
@@ -45,7 +45,7 @@ export type ApiErrorCode =
   | 'INTERNAL_ERROR'
   | 'HTTP_ERROR';
 
-export interface ApiErrorResponse {
+export interface IApiErrorResponse {
   status: number;
   code: ApiErrorCode;
   message: string;

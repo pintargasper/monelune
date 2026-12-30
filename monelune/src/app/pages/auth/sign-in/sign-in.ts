@@ -1,10 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal, WritableSignal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators, } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
-import { ApiErrorResponse, AUTH_ERROR_MESSAGES, LoginRequest, } from '../../../core/models/auth.models';
+import { IApiErrorResponse, AUTH_ERROR_MESSAGES, ILoginRequest, } from '../../../core/models/auth.models';
 
 interface ISignInForm {
   email: FormControl<string>;
@@ -24,10 +24,9 @@ export class SignIn {
   private readonly formBuilder: FormBuilder = inject(FormBuilder);
   private readonly authService: AuthService = inject(AuthService);
   private readonly router: Router = inject(Router);
-
+  private readonly activatedRoute: ActivatedRoute = inject(ActivatedRoute);
   readonly isLoading: WritableSignal<boolean> = signal(false);
   readonly formMessage: WritableSignal<string> = signal('');
-
   readonly signInForm: FormGroup<ISignInForm> = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required]],
     password: ['', [Validators.required]],
@@ -52,13 +51,12 @@ export class SignIn {
   onSubmit(): void {
     this.submitted = true;
     this.formMessage.set('');
-
     if (this.signInForm.invalid || this.isLoading()) {
       this.signInForm.markAllAsTouched();
       return;
     }
 
-    const request: LoginRequest = {
+    const request: ILoginRequest = {
       identifier: this.email.value.trim(),
       password: this.password.value,
     };
@@ -69,16 +67,29 @@ export class SignIn {
     })).subscribe({
       next: (): void => {
         this.formMessage.set('');
-        void this.router.navigate(['/']);
+        const returnUrl: string = this.getSafeReturnUrl();
+        void this.router.navigateByUrl(returnUrl);
       },
       error: (error: HttpErrorResponse): void => {
         this.handleLoginError(error);
-      },
+      }
     });
   }
 
   onForgotPassword(): void {
     this.formMessage.set('Password recovery is not available yet');
+  }
+
+  private getSafeReturnUrl(): string {
+    const returnUrl: string | null = this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
+    if (!returnUrl || !returnUrl.startsWith('/') || returnUrl.startsWith('//') || returnUrl.includes('\\')) {
+      return '/';
+    }
+    try {
+      return this.router.serializeUrl(this.router.parseUrl(returnUrl));
+    } catch {
+      return '/';
+    }
   }
 
   private handleLoginError(error: HttpErrorResponse): void {
@@ -87,7 +98,7 @@ export class SignIn {
       return;
     }
 
-    const apiError = error.error as ApiErrorResponse | null;
+    const apiError = error.error as IApiErrorResponse | null;
     if (!apiError || !apiError.code) {
       this.formMessage.set(AUTH_ERROR_MESSAGES.HTTP_ERROR);
       return;
