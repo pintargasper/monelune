@@ -13,7 +13,6 @@ CREATE TABLE media (
     CONSTRAINT chk_media_type CHECK (media_type IN ('MOVIE', 'TV')),
     CONSTRAINT chk_media_rating CHECK (rating IS NULL OR (rating >= 0.5 AND rating <= 10.0 AND MOD(rating * 10, 5) = 0)),
 
-    INDEX idx_media_owner_id (owner_id),
     INDEX idx_media_owner_library (owner_id, in_library),
     INDEX idx_media_owner_watched (owner_id, watched_at),
     INDEX idx_media_owner_rating (owner_id, rating)

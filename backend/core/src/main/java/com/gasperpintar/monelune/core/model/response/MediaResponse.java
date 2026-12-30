@@ -1,8 +1,10 @@
 package com.gasperpintar.monelune.core.model.response;
 
 import com.gasperpintar.monelune.core.entity.Media;
+import com.gasperpintar.monelune.core.model.MediaType;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -10,7 +12,7 @@ import java.util.UUID;
 public record MediaResponse(
         UUID id,
         Long tmdbId,
-        String mediaType,
+        MediaType.Type mediaType,
         boolean inLibrary,
         BigDecimal rating,
         Instant watchedAt,
@@ -23,7 +25,7 @@ public record MediaResponse(
         return new MediaResponse(
                 media.getId(),
                 media.getTmdbId(),
-                media.getMediaType().name(),
+                media.getMediaType(),
                 media.isInLibrary(),
                 media.getRating(),
                 media.getWatchedAt(),

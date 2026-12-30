@@ -11,37 +11,21 @@ import java.math.BigDecimal;
 
 public class MediaRequest {
 
-    public record Add(
+    public record Upsert(
+
+            @NotNull
+            MediaType.Type mediaType,
 
             @NotNull
             @Positive
             Long tmdbId,
 
             @NotNull
-            MediaType.Type mediaType,
-
-            @NotNull
             Boolean inLibrary,
 
             @NotNull
-            Boolean watched
-    ) {}
+            Boolean watched,
 
-    public record Library(
-
-            @NotNull
-            Boolean inLibrary
-    ) {}
-
-    public record Watched(
-
-            @NotNull
-            Boolean watched
-    ) {}
-
-    public record Rating(
-
-            @NotNull
             @DecimalMin("0.5")
             @DecimalMax("10.0")
             @Digits(integer = 2, fraction = 1)

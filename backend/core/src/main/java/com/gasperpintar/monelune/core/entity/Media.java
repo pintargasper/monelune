@@ -26,7 +26,6 @@ import java.util.UUID;
                 )
         },
         indexes = {
-                @Index(name = "idx_media_owner_id", columnList = "owner_id"),
                 @Index(name = "idx_media_owner_library", columnList = "owner_id, in_library"),
                 @Index(name = "idx_media_owner_watched", columnList = "owner_id, watched_at"),
                 @Index(name = "idx_media_owner_rating", columnList = "owner_id, rating")
@@ -77,15 +76,10 @@ public class Media {
         this.mediaType = mediaType;
     }
 
-    public void updateLibraryStatus(boolean inLibrary) {
+    public void updateState(boolean inLibrary, boolean watched, BigDecimal rating) {
         this.inLibrary = inLibrary;
-    }
-
-    public void updateWatchedStatus(boolean watched) {
-        this.watchedAt = watched ? Instant.now() : null;
-    }
-
-    public void updateRating(BigDecimal rating) {
+        if (watched && this.watchedAt == null) this.watchedAt = Instant.now();
+        else if (!watched) this.watchedAt = null;
         this.rating = rating;
     }
 }
