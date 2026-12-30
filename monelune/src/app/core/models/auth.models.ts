@@ -4,6 +4,7 @@ export interface ILoginRequest {
 }
 
 export interface IRegisterRequest {
+  name: string;
   username: string;
   email: string;
   password: string;
@@ -11,6 +12,7 @@ export interface IRegisterRequest {
 
 export interface IUserResponse {
   id: string;
+  name: string;
   username: string;
   email: string;
   roles: string[];

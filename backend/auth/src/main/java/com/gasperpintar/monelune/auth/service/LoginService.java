@@ -147,6 +147,7 @@ public class LoginService {
     private @NonNull AuthResponse createAuthResponse(@NonNull User user, String accessToken) {
         UserResponse userResponse = new UserResponse(
                 user.getId(),
+                user.getName(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getRoles().stream().map(Role::getName).collect(Collectors.toSet()),

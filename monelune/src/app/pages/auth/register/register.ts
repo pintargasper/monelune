@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { IApiErrorResponse, AUTH_ERROR_MESSAGES, IRegisterRequest, } from '../../../core/models/auth.models';
 
 interface IRegisterForm {
+  name: FormControl<string>;
   username: FormControl<string>;
   email: FormControl<string>;
   password: FormControl<string>;
@@ -23,7 +24,6 @@ const textEncoder = new TextEncoder();
   styleUrl: './register.scss',
 })
 export class Register {
-
   private readonly formBuilder: FormBuilder = inject(FormBuilder);
   private readonly authService: AuthService = inject(AuthService);
   readonly isLoading: WritableSignal<boolean> = signal(false);
@@ -32,9 +32,10 @@ export class Register {
 
   readonly registerForm: FormGroup<IRegisterForm> = this.formBuilder.nonNullable.group(
     {
-      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z0-9._-]+$/),]],
+      name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(/^\p{L}+(?:[ '\-]\p{L}+)*$/u)]],
+      username: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(50), Validators.pattern(/^[a-zA-Z0-9._-]+$/)]],
       email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
-      password: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(72), this.passwordByteLengthValidator(),]],
+      password: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(72), this.passwordByteLengthValidator()]],
       confirmPassword: ['', Validators.required],
     },
     { validators: this.passwordMatchValidator() },
@@ -43,6 +44,10 @@ export class Register {
   passwordVisible: boolean = false;
   confirmPasswordVisible: boolean = false;
   submitted: boolean = false;
+
+  get name(): FormControl<string> {
+    return this.registerForm.controls.name;
+  }
 
   get username(): FormControl<string> {
     return this.registerForm.controls.username;
@@ -81,6 +86,7 @@ export class Register {
     }
 
     const request: IRegisterRequest = {
+      name: this.username.value,
       username: this.username.value.trim(),
       email: this.email.value.trim(),
       password: this.password.value,
@@ -133,6 +139,7 @@ export class Register {
 
   private applyFieldErrors(fieldErrors: Record<string, string>): void {
     const controls: Record<string, FormControl<string> | undefined> = {
+      name: this.name,
       username: this.username,
       email: this.email,
       password: this.password,

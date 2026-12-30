@@ -6,22 +6,24 @@ import { Register } from './pages/auth/register/register';
 import { Discover } from './pages/discover/discover';
 import { Layout } from './core/layout/layout/layout';
 import { guestGuard } from './core/guards/guest.guard';
+import { authGuard } from './core/guards/auth.guard';
+import { Settings } from './pages/settings/settings';
 
 export const routes: Routes = [
   {
     path: '',
     component: Landing,
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'login',
     component: SignIn,
-    canActivate: [guestGuard]
+    canActivate: [guestGuard],
   },
   {
     path: 'register',
     component: Register,
-    canActivate: [guestGuard]
+    canActivate: [guestGuard],
   },
   {
     path: '',
@@ -29,26 +31,31 @@ export const routes: Routes = [
     children: [
       {
         path: 'discover',
-        component: Discover
+        component: Discover,
       },
       {
         path: 'movies',
         component: Media,
         data: {
-          mediaType: 'movie'
+          mediaType: 'movie',
         },
       },
       {
         path: 'tv-shows',
         component: Media,
         data: {
-          mediaType: 'tv'
+          mediaType: 'tv',
         },
+      },
+      {
+        path: 'settings',
+        component: Settings,
+        canActivate: [authGuard],
       },
     ],
   },
   {
     path: '**',
-    redirectTo: ''
+    redirectTo: '',
   },
 ];

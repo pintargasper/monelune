@@ -1,0 +1,242 @@
+@use '../../shared/styles/auth-form';
+
+.settings-page {
+  .settings-card {
+    max-width: 920px;
+  }
+}
+
+.settings-content {
+  justify-content: flex-start !important;
+}
+
+.settings-profile {
+  width: 100%;
+}
+
+.settings-profile-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius-md);
+  background: var(--ml-background-secondary);
+}
+
+.settings-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid var(--ml-primary-border);
+  border-radius: 12px;
+  background: var(--ml-primary-soft);
+
+  i {
+    color: var(--ml-primary);
+    font-size: 21px;
+  }
+}
+
+.settings-profile-identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 4px;
+    overflow: hidden;
+    color: var(--ml-text);
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  span {
+    overflow: hidden;
+    color: var(--ml-text-muted);
+    font-size: 10px;
+    text-overflow: ellipsis;
+  }
+}
+
+.account-status {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid rgba(80, 190, 130, 0.18);
+  border-radius: 20px;
+  background: rgba(80, 190, 130, 0.08);
+  color: #70d6a0;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.account-disabled {
+  border-color: rgba(232, 121, 121, 0.2);
+  background: rgba(232, 121, 121, 0.08);
+  color: var(--ml-error);
+
+  .status-indicator {
+    background: var(--ml-error);
+  }
+}
+
+.status-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #70d6a0;
+}
+
+.settings-divider {
+  height: 1px;
+  margin: 20px 0;
+  background: var(--ml-border);
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  color: var(--ml-text);
+  font-size: 11px;
+  font-weight: 700;
+
+  i {
+    color: var(--ml-primary);
+    font-size: 14px;
+  }
+}
+
+.settings-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius-sm);
+  background: var(--ml-background-secondary);
+}
+
+.settings-detail-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ml-text-muted);
+  font-size: 10px;
+
+  i {
+    color: var(--ml-primary);
+    font-size: 13px;
+  }
+}
+
+.settings-detail-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ml-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.settings-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--ml-primary-border);
+  border-radius: var(--ml-radius-sm);
+  background: var(--ml-primary-soft);
+  color: var(--ml-primary);
+  font-size: 10px;
+  font-weight: 600;
+
+  i {
+    font-size: 11px;
+  }
+}
+
+.settings-information {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 20px;
+  padding: 11px 12px;
+  border: 1px solid var(--ml-border);
+  border-radius: var(--ml-radius-sm);
+  background: var(--ml-background-secondary);
+  color: var(--ml-text-muted);
+  font-size: 10px;
+  line-height: 1.5;
+
+  i {
+    flex-shrink: 0;
+    color: var(--ml-primary);
+    font-size: 13px;
+  }
+}
+
+.settings-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 180px;
+  color: var(--ml-text-muted);
+  font-size: 11px;
+
+  .spinner-border {
+    color: var(--ml-primary);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .settings-content {
+    justify-content: flex-start !important;
+  }
+
+  .settings-profile-heading {
+    flex-wrap: wrap;
+  }
+
+  .account-status {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-detail {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .settings-detail-value {
+    padding-left: 22px;
+    text-align: left;
+  }
+}

@@ -40,6 +40,9 @@ public class User {
     @Column(name = "id", nullable = false, updatable = false, length = 36)
     private UUID id;
 
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+
     @Column(name = "username", nullable = false, length = 50)
     private String username;
 
@@ -71,7 +74,8 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    public User(String username, String email, String password, Role role) {
+    public User(String name, String username, String email, String password, Role role) {
+        this.name = name;
         this.username = username;
         this.email = email;
         this.password = password;

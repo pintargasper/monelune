@@ -1,0 +1,124 @@
+<main class="auth-page settings-page">
+  <div class="auth-background">
+    <div class="auth-glow auth-glow-left"></div>
+    <div class="auth-glow auth-glow-right"></div>
+  </div>
+
+  <div class="container position-relative">
+    <div class="auth-card settings-card row g-0 mx-auto overflow-hidden">
+      <section class="auth-content col-md-5 d-flex flex-column justify-content-center p-4">
+        <div class="brand-icon mb-3">
+          <i class="bi bi-gear-wide-connected"></i>
+        </div>
+        <span class="auth-eyebrow">YOUR ACCOUNT</span>
+        <h1 class="my-2">Manage your<span> experience</span></h1>
+        <p class="auth-description mb-3">Manage your account information and keep track of your Monelune profile</p>
+        <div class="auth-features d-flex flex-column gap-2">
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-person-circle"></i>
+            <span>Your personal account information</span>
+          </div>
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-shield-check"></i>
+            <span>Your account status and permissions</span>
+          </div>
+          <div class="auth-feature d-flex align-items-center gap-2">
+            <i class="bi bi-stars"></i>
+            <span>Your personal cinematic experience</span>
+          </div>
+        </div>
+        <div class="auth-content-footer d-flex align-items-center gap-2 mt-4">
+          <i class="bi bi-shield-lock"></i>
+          <span>Your account, your cinematic universe</span>
+        </div>
+      </section>
+
+      <section class="auth-form-section settings-content col-md-7 d-flex flex-column justify-content-center p-4">
+        <div class="auth-header">
+          <span class="auth-eyebrow">ACCOUNT SETTINGS</span>
+          <h2 class="my-2">Your <span>profile</span></h2>
+          <p class="mb-0">Information associated with your account</p>
+        </div>
+
+        @if (currentUser$ | async; as user) {
+          <div class="settings-profile">
+            <div class="settings-profile-heading">
+              <div class="settings-avatar">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              <div class="settings-profile-identity">
+                <h3>{{ user.name }}</h3>
+                <span>&#64;{{ user.username }}</span>
+              </div>
+              <span class="account-status" [class.account-disabled]="!user.enabled">
+                <span class="status-indicator"></span>
+                {{ user.enabled ? 'Active' : 'Disabled' }}
+              </span>
+            </div>
+            <div class="settings-divider"></div>
+            <div class="settings-section-heading">
+              <i class="bi bi-person-vcard"></i>
+              <span>Personal information</span>
+            </div>
+            <div class="settings-details">
+              <div class="settings-detail">
+                <div class="settings-detail-label">
+                  <i class="bi bi-person-vcard"></i>
+                  <span>Full name</span>
+                </div>
+                <span class="settings-detail-value">{{ user.name }}</span>
+              </div>
+              <div class="settings-detail">
+                <div class="settings-detail-label">
+                  <i class="bi bi-person"></i>
+                  <span>Username</span>
+                </div>
+                <span class="settings-detail-value">{{ user.username }}</span>
+              </div>
+              <div class="settings-detail">
+                <div class="settings-detail-label">
+                  <i class="bi bi-envelope"></i>
+                  <span>Email address</span>
+                </div>
+                <span class="settings-detail-value">{{ user.email }}</span>
+              </div>
+              <div class="settings-detail">
+                <div class="settings-detail-label">
+                  <i class="bi bi-calendar3"></i>
+                  <span>Member since</span>
+                </div>
+                <span class="settings-detail-value">
+                  {{ user.createdAt | date:'longDate' }}
+                </span>
+              </div>
+            </div>
+            <div class="settings-divider"></div>
+            <div class="settings-section-heading">
+              <i class="bi bi-shield-check"></i>
+              <span>Account permissions</span>
+            </div>
+            <div class="settings-roles">
+              @for (role of user.roles; track role) {
+                <span class="role-badge">
+                  <i class="bi bi-shield-check"></i>
+                  {{ role }}
+                </span>
+              }
+            </div>
+            <div class="settings-information">
+              <i class="bi bi-info-circle"></i>
+              <span>
+                Your account information is currently displayed in read only mode
+              </span>
+            </div>
+          </div>
+        } @else {
+          <div class="settings-loading">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Loading account information...</span>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</main>
