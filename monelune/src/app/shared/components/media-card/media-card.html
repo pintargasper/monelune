@@ -19,7 +19,7 @@
       </div>
     }
 
-    @if (isAuthenticated || (currentUser$ | async)) {
+    @if ((currentUser$ | async)) {
       @let inLibrary = currentState?.inLibrary ?? false;
       @let watched = currentState?.watched ?? false;
       <div class="media-card-actions">

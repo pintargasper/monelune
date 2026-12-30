@@ -86,7 +86,7 @@ export class Register {
     }
 
     const request: IRegisterRequest = {
-      name: this.username.value,
+      name: this.name.value,
       username: this.username.value.trim(),
       email: this.email.value.trim(),
       password: this.password.value,

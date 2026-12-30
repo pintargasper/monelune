@@ -11,13 +11,6 @@ import { IUserResponse } from '../../../core/models/auth.models';
 
 export type MediaCardActionType = 'library' | 'watchlist' | 'watched';
 
-interface IMediaCardUserState {
-  isInLibrary: boolean;
-  isInWatchlist: boolean;
-  isWatched: boolean;
-  rating: number | null;
-}
-
 interface IMediaCardAction {
   action: MediaCardActionType;
   mediaId: number;
@@ -43,8 +36,6 @@ export class MediaCard implements OnChanges {
   readonly fallbackPosterUrl: string = 'images/no-poster.png';
 
   @Input({ required: true }) item!: IMediaItem;
-  @Input() isAuthenticated: boolean = false;
-  @Input() userState: IMediaCardUserState | null = null;
   @Output() userAction: EventEmitter<IMediaCardAction> = new EventEmitter<IMediaCardAction>();
 
   currentState: IMediaState | null = null;
