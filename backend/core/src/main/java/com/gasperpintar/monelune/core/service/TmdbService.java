@@ -371,8 +371,8 @@ public class TmdbService {
     @Contract("_, _ -> new")
     private Tmdb.@NonNull MediaItemResponse mapMovie(Tmdb.@NonNull TmdbMovie movie, Tmdb.AvailabilityStatus status) {
         return new Tmdb.MediaItemResponse(
-                movie.id(), movie.title(), movie.originalTitle(), movie.originalLanguage(), movie.posterPath(),
-                movie.backdropPath(), movie.overview(), movie.releaseDate(), movie.voteAverage(),
+                movie.id(), Tmdb.MediaType.MOVIE, movie.title(), movie.originalTitle(), movie.originalLanguage(),
+                movie.posterPath(), movie.backdropPath(), movie.overview(), movie.releaseDate(), movie.voteAverage(),
                 movie.voteCount(), movie.popularity(), movie.adult(), movie.video(), status, movie.genreIds()
         );
     }
@@ -380,7 +380,7 @@ public class TmdbService {
     @Contract("_, _ -> new")
     private Tmdb.@NonNull MediaItemResponse mapTvShow(Tmdb.@NonNull TmdbTvShow show, Tmdb.AvailabilityStatus status) {
         return new Tmdb.MediaItemResponse(
-                show.id(), show.name(), show.originalName(), show.originalLanguage(), show.posterPath(),
+                show.id(),Tmdb.MediaType.TV, show.name(), show.originalName(), show.originalLanguage(), show.posterPath(),
                 show.backdropPath(), show.overview(), show.firstAirDate(), show.voteAverage(),
                 show.voteCount(), show.popularity(), null, null, status, show.genreIds()
         );

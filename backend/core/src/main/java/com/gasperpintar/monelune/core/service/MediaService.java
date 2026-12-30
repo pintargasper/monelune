@@ -1,8 +1,7 @@
 package com.gasperpintar.monelune.core.service;
 
 import com.gasperpintar.monelune.core.entity.Media;
-import com.gasperpintar.monelune.core.model.request.MediaRequest;
-import com.gasperpintar.monelune.core.model.response.MediaResponse;
+import com.gasperpintar.monelune.core.model.UserMedia;
 import com.gasperpintar.monelune.core.repository.MediaRepository;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
@@ -24,8 +23,12 @@ public class MediaService {
         this.mediaRepository = mediaRepository;
     }
 
+    public UserMedia.MediaStateResponse getState(UUID ownerId, UserMedia.Type mediaType, Long tmdbId) {
+        return mediaRepository.findByOwnerIdAndTmdbIdAndMediaType(ownerId, tmdbId, mediaType).map(UserMedia.MediaStateResponse::from).orElseGet(UserMedia.MediaStateResponse::empty);
+    }
+
     @Transactional
-    public Optional<MediaResponse> upsert(UUID ownerId, MediaRequest.@NonNull Upsert request) {
+    public Optional<UserMedia.MediaResponse> upsert(UUID ownerId, UserMedia.@NonNull Upsert request) {
         boolean inLibrary = request.inLibrary();
         boolean watched = request.watched();
         BigDecimal rating = request.rating();
@@ -42,6 +45,6 @@ public class MediaService {
 
         Media media = existingMedia.orElseGet(() -> new Media(ownerId, request.tmdbId(), request.mediaType()));
         media.updateState(inLibrary, watched, rating);
-        return Optional.of(MediaResponse.from(mediaRepository.saveAndFlush(media)));
+        return Optional.of(UserMedia.MediaResponse.from(mediaRepository.saveAndFlush(media)));
     }
 }

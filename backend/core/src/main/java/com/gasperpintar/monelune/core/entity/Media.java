@@ -1,6 +1,6 @@
 package com.gasperpintar.monelune.core.entity;
 
-import com.gasperpintar.monelune.core.model.MediaType;
+import com.gasperpintar.monelune.core.model.UserMedia;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -49,7 +49,7 @@ public class Media {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "media_type", nullable = false, length = 10)
-    private MediaType.Type mediaType;
+    private UserMedia.Type mediaType;
 
     @Column(name = "in_library", nullable = false)
     private boolean inLibrary = true;
@@ -70,7 +70,7 @@ public class Media {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public Media(UUID ownerId, Long tmdbId, MediaType.Type mediaType) {
+    public Media(UUID ownerId, Long tmdbId, UserMedia.Type mediaType) {
         this.ownerId = ownerId;
         this.tmdbId = tmdbId;
         this.mediaType = mediaType;

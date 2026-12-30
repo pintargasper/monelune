@@ -51,6 +51,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
+                        .requestMatchers("/api/v1/core/media/**").permitAll()
                         .requestMatchers("/api/v1/core/libary/**").hasRole("USER")
                         .anyRequest().authenticated()
                 )

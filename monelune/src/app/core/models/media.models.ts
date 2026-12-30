@@ -3,6 +3,7 @@ export type AvailabilityStatus = 'IN_CINEMAS' | 'COMING_SOON' | 'AIRING_TODAY' |
 
 export interface IMediaItem {
   id: number;
+  mediaType: MediaType;
   title: string;
   originalTitle: string;
   originalLanguage: string;
@@ -57,4 +58,10 @@ export interface IDiscoverParams {
   minRating?: number;
   sortBy?: string;
   page?: number;
+}
+
+export interface IMediaState {
+  inLibrary: boolean;
+  watched: boolean;
+  rating: number | null;
 }

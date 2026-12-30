@@ -64,6 +64,7 @@ public class Tmdb {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record MediaItemResponse(
             int id,
+            MediaType mediaType,
             String title,
             String originalTitle,
             String originalLanguage,
@@ -135,28 +136,5 @@ public class Tmdb {
             Double popularity,
             List<Integer> genreIds,
             List<String> originCountry
-    ) {}
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    public record TmdbMultiSearchItem(
-            int id,
-            String mediaType,
-            String title,
-            String name,
-            String originalTitle,
-            String originalName,
-            String originalLanguage,
-            String posterPath,
-            String backdropPath,
-            String overview,
-            String releaseDate,
-            String firstAirDate,
-            Double voteAverage,
-            Integer voteCount,
-            Double popularity,
-            Boolean adult,
-            Boolean video,
-            List<Integer> genreIds
     ) {}
 }

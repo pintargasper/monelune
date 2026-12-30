@@ -1,4 +1,4 @@
-<article class="media-card">
+<article class="media-card" (mouseenter)="loadUserState()">
   <div class="media-poster">
     <img [src]="posterUrl" [alt]="item.title + ' poster'" loading="lazy" (error)="onPosterError($event)"/>
 
@@ -20,36 +20,38 @@
     }
 
     @if (isAuthenticated || (currentUser$ | async)) {
+      @let inLibrary = currentState?.inLibrary ?? false;
+      @let watched = currentState?.watched ?? false;
       <div class="media-card-actions">
         <button
           type="button"
           class="media-action"
-          [class.active]="userState?.isInLibrary"
-          [attr.aria-label]="userState?.isInLibrary ? 'Remove from library' : 'Add to library'"
-          [attr.title]="userState?.isInLibrary ? 'In library' : 'Add to library'"
+          [class.active]="inLibrary"
+          [disabled]="isUpdating"
+          [attr.aria-label]="inLibrary ? 'Remove from library' : 'Add to library'"
+          [attr.title]="inLibrary ? 'In library' : 'Add to library'"
           (click)="onUserAction('library')"
         >
-          <i [class]="userState?.isInLibrary ? 'bi bi-collection-fill' : 'bi bi-collection'"></i>
+          <i [class]="inLibrary ? 'bi bi-collection-fill' : 'bi bi-collection'"></i>
         </button>
-
         <button
           type="button"
           class="media-action"
-          [class.active]="userState?.isWatched"
-          [attr.aria-label]="userState?.isWatched ? 'Mark as not watched' : 'Mark as watched'"
-          [attr.title]="userState?.isWatched ? 'Watched' : 'Mark as watched'"
+          [class.active]="watched"
+          [disabled]="isUpdating"
+          [attr.aria-label]="watched ? 'Mark as not watched' : 'Mark as watched'"
+          [attr.title]="watched ? 'Watched' : 'Mark as watched'"
           (click)="onUserAction('watched')"
         >
-          <i [class]="userState?.isWatched ? 'bi bi-eye-fill' : 'bi bi-eye'"></i>
+          <i [class]="watched ? 'bi bi-eye-fill' : 'bi bi-eye'"></i>
         </button>
       </div>
     }
-
     <div class="media-overlay">
       <div class="media-overlay-content">
         <h3>{{ item.title }}</h3>
         <div class="media-overlay-meta">
-          <span><i class="bi bi-calendar3"></i>{{ year }}</span>
+          <span><i class="bi bi-calendar3"></i> {{ year }}</span>
           @if (hasTmdbRating) {
             <span><i class="bi bi-star-fill"></i> {{ item.voteAverage | number:'1.1-1' }}</span>
           }
@@ -58,7 +60,6 @@
       </div>
     </div>
   </div>
-
   <div class="media-info">
     <h3>{{ item.title }}</h3>
     <span>{{ year }}</span>
