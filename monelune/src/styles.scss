@@ -114,7 +114,7 @@ img {
   --bs-btn-active-border-color: var(--ml-primary-hover);
 
   color: var(--ml-text-white);
-  font-weight: 600;
+  font-weight: var(--ml-weight-semibold);
 }
 
 .form-control {
