@@ -9,7 +9,6 @@
   min-height: 72px;
   margin: 0 auto;
   padding: 12px 24px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,9 +32,9 @@
 }
 
 .brand-name {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -1px;
+  font-size: var(--ml-font-lg);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-tight);
 
   span {
     color: var(--ml-primary);
@@ -50,12 +49,12 @@
   a {
     position: relative;
     color: var(--ml-text-muted);
-    font-size: 13px;
+    font-size: var(--ml-font-sm);
+    font-weight: var(--ml-weight-medium);
     white-space: nowrap;
-
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
 
     &::after {
       content: '';
@@ -89,7 +88,7 @@
 .footer-copyright {
   flex-shrink: 0;
   color: var(--ml-text-muted);
-  font-size: 12px;
+  font-size: var(--ml-font-xs);
   white-space: nowrap;
 }
 
@@ -122,7 +121,7 @@
     gap: 12px 16px;
 
     a {
-      font-size: 12px;
+      font-size: var(--ml-font-xs);
     }
   }
 }

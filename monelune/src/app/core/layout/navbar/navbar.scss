@@ -40,9 +40,9 @@
 }
 
 .brand-name {
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: -1.2px;
+  font-size: var(--ml-font-xl);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-tight);
 
   span {
     color: var(--ml-primary);
@@ -69,7 +69,8 @@
 .nav-link {
   position: relative;
   color: var(--ml-text-muted);
-  font-size: 14px;
+  font-size: var(--ml-font-sm);
+  font-weight: var(--ml-weight-medium);
   transition: color var(--ml-transition);
 
   &::after {
@@ -109,7 +110,8 @@
 
 .login-link {
   color: var(--ml-text-secondary);
-  font-size: 14px;
+  font-size: var(--ml-font-sm);
+  font-weight: var(--ml-weight-medium);
   text-decoration: none;
   transition: color var(--ml-transition);
 
@@ -120,15 +122,15 @@
 
 .signup-button {
   border-radius: var(--ml-radius-sm);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--ml-font-sm);
+  font-weight: var(--ml-weight-semibold);
 }
 
 .navbar-toggler {
   display: none;
   border: 0;
   color: var(--ml-text);
-  font-size: 24px;
+  font-size: var(--ml-font-xl);
 
   &:focus {
     box-shadow: none;

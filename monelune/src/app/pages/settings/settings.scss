@@ -38,7 +38,7 @@
 
   i {
     color: var(--ml-primary);
-    font-size: 21px;
+    font-size: var(--ml-font-size-lg);
   }
 }
 
@@ -52,15 +52,15 @@
     margin: 0 0 4px;
     overflow: hidden;
     color: var(--ml-text);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--ml-font-sm);
+    font-weight: var(--ml-weight-bold);
     text-overflow: ellipsis;
   }
 
   span {
     overflow: hidden;
     color: var(--ml-text-muted);
-    font-size: 10px;
+    font-size: var(--ml-font-xs);
     text-overflow: ellipsis;
   }
 }
@@ -75,8 +75,8 @@
   border-radius: 20px;
   background: rgba(80, 190, 130, 0.08);
   color: #70d6a0;
-  font-size: 9px;
-  font-weight: 700;
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-bold);
 }
 
 .account-disabled {
@@ -108,8 +108,8 @@
   gap: 9px;
   margin-bottom: 13px;
   color: var(--ml-text);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--ml-font-sm);
+  font-weight: var(--ml-weight-bold);
 
   i {
     color: var(--ml-primary);
@@ -139,7 +139,7 @@
   align-items: center;
   gap: 9px;
   color: var(--ml-text-muted);
-  font-size: 10px;
+  font-size: var(--ml-font-xs);
 
   i {
     color: var(--ml-primary);
@@ -151,8 +151,8 @@
   min-width: 0;
   overflow: hidden;
   color: var(--ml-text-secondary);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-semibold);
   text-align: right;
   text-overflow: ellipsis;
 }
@@ -172,8 +172,8 @@
   border-radius: var(--ml-radius-sm);
   background: var(--ml-primary-soft);
   color: var(--ml-primary);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-semibold);
 
   i {
     font-size: 11px;
@@ -190,8 +190,8 @@
   border-radius: var(--ml-radius-sm);
   background: var(--ml-background-secondary);
   color: var(--ml-text-muted);
-  font-size: 10px;
-  line-height: 1.5;
+  font-size: var(--ml-font-xs);
+  line-height: var(--ml-leading-normal);
 
   i {
     flex-shrink: 0;
@@ -207,7 +207,7 @@
   gap: 10px;
   min-height: 180px;
   color: var(--ml-text-muted);
-  font-size: 11px;
+  font-size: var(--ml-font-sm);
 
   .spinner-border {
     color: var(--ml-primary);

@@ -1,3 +1,5 @@
+@use './app/shared/styles/typography';
+
 :root {
   --ml-background: #181b27;
   --ml-background-secondary: #1e2231;
@@ -56,9 +58,6 @@ body {
   margin: 0;
   background-color: var(--ml-background);
   color: var(--ml-text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 

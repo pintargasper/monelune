@@ -32,10 +32,10 @@
   h1 {
     margin: 20px 0;
     color: var(--ml-text);
-    font-size: clamp(42px, 5vw, 64px);
+    font-size: var(--ml-font-4xl);
     font-weight: 750;
-    line-height: 1.12;
-    letter-spacing: -2.5px;
+    line-height: var(--ml-leading-tight);
+    letter-spacing: var(--ml-tracking-tight);
   }
 }
 
@@ -48,9 +48,9 @@
   background: var(--ml-primary-soft);
   border: 1px solid var(--ml-primary-border);
   border-radius: 30px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-wide);
 }
 
 .featured-status {
@@ -61,9 +61,9 @@
   margin-bottom: 8px;
   border-radius: 6px;
   color: var(--ml-text-white);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.7px;
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-normal);
   backdrop-filter: blur(10px);
 
   &.now-playing {
@@ -81,7 +81,7 @@
   flex-wrap: wrap;
   gap: 20px;
   color: var(--ml-text-secondary);
-  font-size: 13px;
+  font-size: var(--ml-font-sm);
 
   span {
     display: inline-flex;
@@ -102,7 +102,8 @@
   max-width: 540px;
   margin: 22px 0 28px;
   color: var(--ml-text-secondary);
-  font-size: 15px;
+  font-size: var(--ml-font-base);
+  line-height: var(--ml-leading-relaxed);
 }
 
 .featured-actions {
@@ -117,7 +118,7 @@
     gap: 9px;
     padding: 12px 20px;
     border-radius: var(--ml-radius-sm);
-    font-size: 14px;
+    font-size: var(--ml-font-sm);
   }
 }
 
@@ -136,13 +137,13 @@
   background: var(--ml-surface);
   border: 1px solid var(--ml-border);
   border-radius: var(--ml-radius-md);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--ml-font-base);
+  font-weight: var(--ml-weight-semibold);
   transition: transform 200ms ease, border-color 200ms ease;
 
   i {
     color: var(--ml-primary);
-    font-size: 18px;
+    font-size: var(--ml-font-lg);
     transition: transform 200ms ease;
   }
 
@@ -190,12 +191,12 @@
 
   .featured-content {
     h1 {
-      font-size: clamp(38px, 9vw, 52px);
+      font-size: clamp(2.375rem, 9vw, 3.25rem);
     }
   }
 
   .featured-description {
-    font-size: 14px;
+    font-size: var(--ml-font-sm);
   }
 
   .media-section {
@@ -206,18 +207,18 @@
 @media (max-width: 480px) {
   .featured-content {
     h1 {
-      font-size: 40px;
-      letter-spacing: -1.8px;
+      font-size: var(--ml-font-2xl);
+      letter-spacing: var(--ml-tracking-tight);
     }
   }
 
   .featured-meta {
     gap: 12px;
-    font-size: 12px;
+    font-size: var(--ml-font-xs);
   }
 
   .featured-description {
-    font-size: 13px;
+    font-size: var(--ml-font-sm);
   }
 
   .featured-actions {
@@ -225,7 +226,7 @@
 
     .btn {
       padding: 11px 14px;
-      font-size: 12px;
+      font-size: var(--ml-font-xs);
     }
   }
 
@@ -237,6 +238,6 @@
   .genre-card {
     min-height: 75px;
     padding: 16px;
-    font-size: 13px;
+    font-size: var(--ml-font-sm);
   }
 }

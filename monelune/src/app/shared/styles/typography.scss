@@ -1,0 +1,49 @@
+:root {
+  --ml-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --ml-font-xxs: 0.625rem;  // 10px
+  --ml-font-xs: 0.75rem;    // 12px
+  --ml-font-sm: 0.875rem;   // 14px
+  --ml-font-base: 1rem;     // 16px
+  --ml-font-md: 1.125rem;   // 18px
+  --ml-font-lg: 1.25rem;    // 20px
+  --ml-font-xl: 1.5rem;     // 24px
+  --ml-font-2xl: 1.875rem;  // 30px
+  --ml-font-3xl: 2.5rem;    // 40px
+  --ml-font-4xl: 3rem;      // 48px
+
+  --ml-font-display: clamp(2.625rem, 5vw, 4rem);
+  --ml-font-heading: clamp(2rem, 4vw, 2.875rem);
+  --ml-font-section: clamp(1.75rem, 3vw, 2.375rem);
+
+  --ml-weight-normal: 400;
+  --ml-weight-medium: 500;
+  --ml-weight-semibold: 600;
+  --ml-weight-bold: 700;
+
+  --ml-leading-tight: 1.15;
+  --ml-leading-heading: 1.3;
+  --ml-leading-normal: 1.6;
+  --ml-leading-relaxed: 1.75;
+
+  --ml-tracking-tight: -0.035em;
+  --ml-tracking-normal: 0;
+  --ml-tracking-wide: 0.06em;
+}
+
+body {
+  font-family: var(--ml-font-family), sans-serif;
+  font-size: var(--ml-font-base);
+  font-weight: var(--ml-weight-normal);
+  line-height: var(--ml-leading-normal);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--ml-weight-bold);
+  line-height: var(--ml-leading-heading);
+}

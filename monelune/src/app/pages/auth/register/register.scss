@@ -8,21 +8,21 @@
     display: block;
     margin-bottom: 16px;
     color: var(--ml-primary);
-    font-size: 42px;
+    font-size: var(--ml-font-3xl);
   }
 
   h3 {
     margin-bottom: 10px;
     color: var(--ml-text);
-    font-size: 19px;
-    font-weight: 700;
+    font-size: var(--ml-font-lg);
+    font-weight: var(--ml-weight-bold);
   }
 
   p {
     margin-bottom: 24px;
     color: var(--ml-text-muted);
-    font-size: 12px;
-    line-height: 1.6;
+    font-size: var(--ml-font-sm);
+    line-height: var(--ml-leading-normal);
   }
 
   .auth-submit {
