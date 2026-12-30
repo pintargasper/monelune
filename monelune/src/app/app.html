@@ -1,5 +1,13 @@
 <app-navbar />
+
 <main class="app-content">
   <router-outlet />
 </main>
-<app-footer />
+
+@if (currentUser$ | async) {
+  @if (showFooter(true)) {
+    <app-footer />
+  }
+} @else {
+  <app-footer />
+}

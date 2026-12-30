@@ -1,3 +1,8 @@
+:host {
+  display: block;
+  margin-left: 245px;
+}
+
 .footer {
   border-top: 1px solid var(--ml-border);
   background: var(--ml-background-secondary);
@@ -92,7 +97,17 @@
   white-space: nowrap;
 }
 
+@media (max-width: 991.98px) {
+  :host {
+    margin-left: 72px;
+  }
+}
+
 @media (max-width: 800px) {
+  :host {
+    margin-left: 72px;
+  }
+
   .footer-content {
     flex-wrap: wrap;
     justify-content: center;

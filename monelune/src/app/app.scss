@@ -7,3 +7,32 @@
 .app-content {
   flex: 1;
 }
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-content {
+  flex: 1;
+  min-width: 0;
+}
+
+app-footer {
+  display: block;
+  width: 100%;
+  margin-left: 0;
+}
+
+:host:has(.app-content app-sidebar) app-footer {
+  width: calc(100% - 245px);
+  margin-left: 245px;
+}
+
+@media (max-width: 991.98px) {
+  :host:has(.app-content app-sidebar) app-footer {
+    width: calc(100% - 72px);
+    margin-left: 72px;
+  }
+}
