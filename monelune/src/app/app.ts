@@ -18,11 +18,7 @@ export class App {
   private readonly authService: AuthService = inject(AuthService);
   private readonly router: Router = inject(Router);
   readonly currentUser$: Observable<IUserResponse | null> = this.authService.currentUser$;
-  private readonly footerPages: string[] = ['/', '/movies', '/tv-shows', '/privacy', '/terms'];
-
-  get isHomePage(): boolean {
-    return this.router.url === '/';
-  }
+  private readonly footerPages: string[] = ['/', '/movies', '/tv-shows', "/not-found"];
 
   showFooter(isLoggedIn: boolean): boolean {
     if (!isLoggedIn) return true;

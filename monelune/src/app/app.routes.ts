@@ -8,6 +8,7 @@ import { Layout } from './core/layout/layout/layout';
 import { guestGuard } from './core/guards/guest.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { Settings } from './pages/settings/settings';
+import { NotFound } from './pages/not-found/not-found';
 
 export const routes: Routes = [
   {
@@ -55,7 +56,11 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'not-found',
+    component: NotFound,
+  },
+  {
     path: '**',
-    redirectTo: '',
+    redirectTo: '/not-found',
   },
 ];

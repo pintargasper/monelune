@@ -1,0 +1,215 @@
+:host {
+  display: flex;
+  flex: 1;
+  width: 100%;
+}
+
+.not-found-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  padding: 45px 24px 35px;
+  overflow: hidden;
+  background: var(--ml-background);
+}
+
+.not-found-background {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.background-glow {
+  position: absolute;
+  top: -220px;
+  left: -180px;
+  width: 550px;
+  height: 550px;
+  border-radius: 50%;
+  background: var(--ml-primary-glow);
+  filter: blur(100px);
+  opacity: 0.55;
+}
+
+.not-found-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 650px;
+  text-align: center;
+}
+
+.not-found-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.not-found-number {
+  color: var(--ml-text);
+  font-size: clamp(7rem, 18vw, 11rem);
+  font-weight: var(--ml-weight-bold);
+  line-height: 0.9;
+  letter-spacing: -0.08em;
+}
+
+.not-found-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(90px, 13vw, 130px);
+  height: clamp(90px, 13vw, 130px);
+  border: 1px solid var(--ml-primary-border-hover);
+  border-radius: 28px;
+  background: var(--ml-primary-soft);
+  box-shadow: 0 15px 50px var(--ml-shadow-soft);
+  transform: rotate(-8deg);
+
+  i {
+    color: var(--ml-primary);
+    font-size: clamp(3rem, 7vw, 4.5rem);
+  }
+}
+
+.not-found-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: var(--ml-primary);
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-wide);
+
+  i {
+    font-size: var(--ml-font-base);
+  }
+}
+
+.not-found-content h1 {
+  margin: 0;
+  color: var(--ml-text);
+  font-size: var(--ml-font-heading);
+  font-weight: var(--ml-weight-bold);
+  line-height: var(--ml-leading-tight);
+  letter-spacing: var(--ml-tracking-tight);
+
+  span {
+    color: var(--ml-primary);
+  }
+}
+
+.not-found-content p {
+  max-width: 480px;
+  margin: 20px 0 30px;
+  color: var(--ml-text-secondary);
+  font-size: var(--ml-font-base);
+  line-height: var(--ml-leading-relaxed);
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.home-button,
+.discover-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: var(--ml-radius-sm);
+  font-size: var(--ml-font-sm);
+  font-weight: var(--ml-weight-semibold);
+  text-decoration: none;
+  transition: all 200ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.discover-button {
+  border: 1px solid var(--ml-border);
+  background: var(--ml-surface);
+  color: var(--ml-text-secondary);
+
+  &:hover {
+    border-color: var(--ml-primary-border-hover);
+    background: var(--ml-primary-soft);
+    color: var(--ml-primary);
+  }
+}
+
+.not-found-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 65px;
+  color: var(--ml-text-muted);
+  font-size: var(--ml-font-xxs);
+  font-weight: var(--ml-weight-medium);
+  letter-spacing: var(--ml-tracking-wide);
+
+  strong {
+    padding: 4px 9px;
+    border: 1px solid var(--ml-border);
+    border-radius: var(--ml-radius-sm);
+    color: var(--ml-primary);
+    font-size: var(--ml-font-xs);
+    font-weight: var(--ml-weight-bold);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .not-found-page {
+    padding: 45px 20px 35px;
+  }
+
+  .not-found-visual {
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .not-found-number {
+    font-size: clamp(6rem, 23vw, 8rem);
+  }
+
+  .not-found-icon {
+    border-radius: 20px;
+  }
+
+  .not-found-content h1 {
+    font-size: clamp(1.9rem, 8vw, 2.5rem);
+  }
+
+  .not-found-content p {
+    font-size: var(--ml-font-sm);
+  }
+
+  .not-found-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .home-button,
+  .discover-button {
+    width: 100%;
+    max-width: 240px;
+  }
+
+  .not-found-footer {
+    margin-top: 50px;
+  }
+}
