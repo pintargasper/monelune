@@ -83,12 +83,12 @@ export class SignIn {
   private getSafeReturnUrl(): string {
     const returnUrl: string | null = this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
     if (!returnUrl || !returnUrl.startsWith('/') || returnUrl.startsWith('//') || returnUrl.includes('\\')) {
-      return '/';
+      return '/discover';
     }
     try {
       return this.router.serializeUrl(this.router.parseUrl(returnUrl));
     } catch {
-      return '/';
+      return '/discover';
     }
   }
 

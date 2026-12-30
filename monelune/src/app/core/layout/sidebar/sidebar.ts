@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
+import { Component, inject, signal, WritableSignal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Observable, finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
-import { Observable } from 'rxjs';
 import { IUserResponse } from '../../models/auth.models';
 
 @Component({
@@ -15,5 +15,24 @@ import { IUserResponse } from '../../models/auth.models';
 export class Sidebar {
 
   private readonly authService: AuthService = inject(AuthService);
+  private readonly router: Router = inject(Router);
   readonly currentUser$: Observable<IUserResponse | null> = this.authService.currentUser$;
+  readonly isLoggingOut: WritableSignal<boolean> = signal(false);
+  readonly logoutError: WritableSignal<string> = signal('');
+
+  onLogout(): void {
+    if (this.isLoggingOut()) return;
+
+    this.logoutError.set('');
+    this.isLoggingOut.set(true);
+
+    this.authService.logout().pipe(finalize((): void => this.isLoggingOut.set(false))).subscribe({
+      next: (): void => {
+        void this.router.navigate(['/discover']);
+      },
+      error: (): void => {
+        this.logoutError.set('Unable to sign out. Please try again.');
+      },
+    });
+  }
 }

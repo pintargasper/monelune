@@ -1,4 +1,11 @@
 <aside class="sidebar">
+  @if (currentUser$ | async; as user) {
+    <section class="sidebar-welcome">
+      <span class="sidebar-welcome-label">WELCOME BACK</span>
+      <span class="sidebar-welcome-name">{{ user.username }}</span>
+    </section>
+  }
+
   <nav class="sidebar-navigation">
     <section class="sidebar-section">
       <span class="sidebar-section-title">Discover</span>
@@ -16,9 +23,9 @@
       </a>
     </section>
 
-    @if (currentUser$ | async; as user) {
+    @if (currentUser$ | async) {
       <section class="sidebar-section">
-          <span class="sidebar-section-title">My Collection</span>
+        <span class="sidebar-section-title">My Collection</span>
         <a routerLink="/library" routerLinkActive="active" class="sidebar-link">
           <i class="bi bi-collection-play"></i>
           <span>Library</span>
@@ -38,4 +45,21 @@
       </section>
     }
   </nav>
+
+  @if (currentUser$ | async) {
+    <footer class="sidebar-footer">
+      @if (logoutError()) {
+        <p class="logout-error" role="alert">{{ logoutError() }}</p>
+      }
+      <button type="button" class="sidebar-logout" [disabled]="isLoggingOut()" (click)="onLogout()">
+        @if (isLoggingOut()) {
+          <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          <span>Signing out...</span>
+        } @else {
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Sign out</span>
+        }
+      </button>
+    </footer>
+  }
 </aside>

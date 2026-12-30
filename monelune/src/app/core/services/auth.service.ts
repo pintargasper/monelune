@@ -13,21 +13,13 @@ export class AuthService {
   private readonly authUrl: string = API_CONFIG.authUrl;
   private readonly authEndpoints: IAuthEndpoints = API_CONFIG.auth;
   private readonly tokenExpirationBuffer: number = 30_000;
-  private readonly currentUserSubject: BehaviorSubject<IUserResponse |null> = new BehaviorSubject<IUserResponse | null>(null);
+  private readonly currentUserSubject: BehaviorSubject<IUserResponse | null> = new BehaviorSubject<IUserResponse | null>(null);
   readonly currentUser$: Observable<IUserResponse | null> = this.currentUserSubject.asObservable();
 
   private accessToken: string | null = null;
   private accessTokenExpiresAt: number | null = null;
   private refreshRequest$: Observable<IAuthResponse> | null = null;
   private sessionInitialization$: Observable<boolean> | null = null;
-
-  get currentUser(): IUserResponse | null {
-    return this.currentUserSubject.value;
-  }
-
-  get isAuthenticated(): boolean {
-    return this.accessToken !== null && this.currentUser !== null;
-  }
 
   get isAccessTokenValid(): boolean {
     if (!this.accessToken || !this.accessTokenExpiresAt) return false;
@@ -84,7 +76,7 @@ export class AuthService {
     this.refreshRequest$ = this.getCsrfToken().pipe(switchMap((csrf: ICsrfTokenResponse): Observable<IAuthResponse> =>
         this.http.post<IAuthResponse>(`${this.authUrl}${this.authEndpoints.refresh}`, {}, {
           headers: this.createCsrfHeaders(csrf),
-          withCredentials: true,
+          withCredentials: true
         })
       ),
       tap((response: IAuthResponse): void => this.setAuthentication(response)),

@@ -2,18 +2,50 @@
   position: sticky;
   top: 82px;
   align-self: flex-start;
+  display: flex;
+  flex-direction: column;
   flex: 0 0 245px;
   box-sizing: border-box;
   width: 245px;
   min-width: 245px;
   height: calc(100vh - 82px);
   max-height: calc(100vh - 82px);
-  padding: 28px 18px;
+  padding: 28px 18px 18px;
   border-right: 1px solid var(--ml-border);
   background: var(--ml-background);
   overflow-y: auto;
   overflow-x: hidden;
   z-index: 100;
+}
+
+.sidebar-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0 12px 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--ml-border);
+}
+
+.sidebar-welcome-label {
+  color: var(--ml-primary);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.sidebar-welcome h2 {
+  margin: 0;
+  color: var(--ml-text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-welcome-name {
+  color: var(--ml-text-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .sidebar-navigation {
@@ -48,7 +80,7 @@
   font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--ml-transition), background var(--ml-transition);
 
   i {
     width: 19px;
@@ -64,6 +96,52 @@
     color: var(--ml-primary);
     background: var(--ml-background-secondary);
   }
+}
+
+.sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 20px;
+  margin-bottom: 10px;
+  border-top: 1px solid var(--ml-border);
+}
+
+.sidebar-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ml-border-strong);
+  border-radius: var(--ml-radius-sm);
+  background: transparent;
+  color: var(--ml-text-secondary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--ml-transition), border-color var(--ml-transition), background var(--ml-transition);
+
+  &:hover:not(:disabled) {
+    color: var(--ml-error);
+    border-color: var(--ml-error);
+    background: rgba(232, 121, 121, 0.08);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.logout-error {
+  margin: 0;
+  color: var(--ml-error);
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 
 @media (max-width: 991.98px) {
