@@ -35,17 +35,6 @@
         <button
           type="button"
           class="media-action"
-          [class.active]="userState?.isInWatchlist"
-          [attr.aria-label]="userState?.isInWatchlist ? 'Remove from watchlist' : 'Add to watchlist'"
-          [attr.title]="userState?.isInWatchlist ? 'In watchlist' : 'Add to watchlist'"
-          (click)="onUserAction('watchlist')"
-        >
-          <i [class]="userState?.isInWatchlist ? 'bi bi-bookmark-fill' : 'bi bi-bookmark'"></i>
-        </button>
-
-        <button
-          type="button"
-          class="media-action"
           [class.active]="userState?.isWatched"
           [attr.aria-label]="userState?.isWatched ? 'Mark as not watched' : 'Mark as watched'"
           [attr.title]="userState?.isWatched ? 'Watched' : 'Mark as watched'"

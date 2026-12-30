@@ -1,6 +1,6 @@
 package com.gasperpintar.monelune.core.model.response;
 
-import com.gasperpintar.monelune.core.entity.UserMedia;
+import com.gasperpintar.monelune.core.entity.Media;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import java.math.BigDecimal;
@@ -11,7 +11,7 @@ public record MediaResponse(
         UUID id,
         Long tmdbId,
         String mediaType,
-        String status,
+        boolean inLibrary,
         BigDecimal rating,
         Instant watchedAt,
         Instant createdAt,
@@ -19,16 +19,16 @@ public record MediaResponse(
 ) {
 
     @Contract("_ -> new")
-    public static @NonNull MediaResponse from(@NonNull UserMedia userMedia) {
+    public static @NonNull MediaResponse from(@NonNull Media media) {
         return new MediaResponse(
-                userMedia.getId(),
-                userMedia.getTmdbId(),
-                userMedia.getMediaType().name(),
-                userMedia.getStatus().name(),
-                userMedia.getRating(),
-                userMedia.getWatchedAt(),
-                userMedia.getCreatedAt(),
-                userMedia.getUpdatedAt()
+                media.getId(),
+                media.getTmdbId(),
+                media.getMediaType().name(),
+                media.isInLibrary(),
+                media.getRating(),
+                media.getWatchedAt(),
+                media.getCreatedAt(),
+                media.getUpdatedAt()
         );
     }
 }

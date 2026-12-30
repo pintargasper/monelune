@@ -1,6 +1,5 @@
 package com.gasperpintar.monelune.core.controller;
 
-import com.gasperpintar.monelune.core.model.Media;
 import com.gasperpintar.monelune.core.model.request.MediaRequest;
 import com.gasperpintar.monelune.core.model.response.MediaResponse;
 import com.gasperpintar.monelune.core.service.MediaService;
@@ -20,50 +19,55 @@ import java.util.UUID;
 @RequestMapping("/api/v1/core/library")
 public class MediaController {
 
-    private final MediaService userMediaService;
+    private final MediaService mediaService;
 
-    public MediaController(MediaService userMediaService) {
-        this.userMediaService = userMediaService;
+    public MediaController(MediaService mediaService) {
+        this.mediaService = mediaService;
     }
 
     @GetMapping
     public List<MediaResponse> getAll(@AuthenticationPrincipal Jwt jwt) {
-        return userMediaService.getAll(getUserId(jwt));
+        return mediaService.getLibrary(getUserId(jwt));
     }
 
-    @GetMapping("/watchlist")
-    public List<MediaResponse> getWatchlist(@AuthenticationPrincipal Jwt jwt) {
-        return userMediaService.getByStatus(getUserId(jwt), Media.Status.WATCHLIST);
+    @GetMapping("/all")
+    public List<MediaResponse> getAllMedia(@AuthenticationPrincipal Jwt jwt) {
+        return mediaService.getAll(getUserId(jwt));
     }
 
     @GetMapping("/watched")
     public List<MediaResponse> getWatched(@AuthenticationPrincipal Jwt jwt) {
-        return userMediaService.getByStatus(getUserId(jwt), Media.Status.WATCHED);
+        return mediaService.getWatched(getUserId(jwt));
     }
 
     @GetMapping("/ratings")
     public List<MediaResponse> getRatings(@AuthenticationPrincipal Jwt jwt) {
-        return userMediaService.getRatings(getUserId(jwt));
+        return mediaService.getRatings(getUserId(jwt));
     }
 
     @PostMapping
     public ResponseEntity<MediaResponse> add(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MediaRequest.Add request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(userMediaService.add(getUserId(jwt), request));
+        return ResponseEntity.status(HttpStatus.CREATED).body(mediaService.add(getUserId(jwt), request));
     }
 
-    @PatchMapping("/{id}/status")
-    public MediaResponse updateStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody MediaRequest.Status request) {
-        return userMediaService.updateStatus(id, getUserId(jwt), request);
+    @PatchMapping("/{id}/library")
+    public MediaResponse updateLibraryStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody MediaRequest.Library request) {
+        return mediaService.updateLibraryStatus(id, getUserId(jwt), request);
+    }
+
+    @PatchMapping("/{id}/watched")
+    public MediaResponse updateWatchedStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody MediaRequest.Watched request) {
+        return mediaService.updateWatchedStatus(id, getUserId(jwt), request);
     }
 
     @PatchMapping("/{id}/rating")
     public MediaResponse updateRating(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody MediaRequest.Rating request) {
-        return userMediaService.updateRating(id, getUserId(jwt), request);
+        return mediaService.updateRating(id, getUserId(jwt), request);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
-        userMediaService.delete(id, getUserId(jwt));
+        mediaService.delete(id, getUserId(jwt));
         return ResponseEntity.noContent().build();
     }
 
