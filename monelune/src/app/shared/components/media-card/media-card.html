@@ -18,18 +18,54 @@
         {{ item.voteAverage | number:'1.1-1' }}
       </div>
     }
+
+    @if (isAuthenticated || (currentUser$ | async)) {
+      <div class="media-card-actions">
+        <button
+          type="button"
+          class="media-action"
+          [class.active]="userState?.isInLibrary"
+          [attr.aria-label]="userState?.isInLibrary ? 'Remove from library' : 'Add to library'"
+          [attr.title]="userState?.isInLibrary ? 'In library' : 'Add to library'"
+          (click)="onUserAction('library')"
+        >
+          <i [class]="userState?.isInLibrary ? 'bi bi-collection-fill' : 'bi bi-collection'"></i>
+        </button>
+
+        <button
+          type="button"
+          class="media-action"
+          [class.active]="userState?.isInWatchlist"
+          [attr.aria-label]="userState?.isInWatchlist ? 'Remove from watchlist' : 'Add to watchlist'"
+          [attr.title]="userState?.isInWatchlist ? 'In watchlist' : 'Add to watchlist'"
+          (click)="onUserAction('watchlist')"
+        >
+          <i [class]="userState?.isInWatchlist ? 'bi bi-bookmark-fill' : 'bi bi-bookmark'"></i>
+        </button>
+
+        <button
+          type="button"
+          class="media-action"
+          [class.active]="userState?.isWatched"
+          [attr.aria-label]="userState?.isWatched ? 'Mark as not watched' : 'Mark as watched'"
+          [attr.title]="userState?.isWatched ? 'Watched' : 'Mark as watched'"
+          (click)="onUserAction('watched')"
+        >
+          <i [class]="userState?.isWatched ? 'bi bi-eye-fill' : 'bi bi-eye'"></i>
+        </button>
+      </div>
+    }
+
     <div class="media-overlay">
       <div class="media-overlay-content">
         <h3>{{ item.title }}</h3>
         <div class="media-overlay-meta">
           <span><i class="bi bi-calendar3"></i>{{ year }}</span>
           @if (hasTmdbRating) {
-            <span><i class="bi bi-star-fill"></i>{{ item.voteAverage | number:'1.1-1' }}</span>
+            <span><i class="bi bi-star-fill"></i> {{ item.voteAverage | number:'1.1-1' }}</span>
           }
         </div>
-        <p class="media-overview">
-          {{ item.overview || 'No description available.' }}
-        </p>
+        <p class="media-overview">{{ item.overview || 'No description available.' }}</p>
       </div>
     </div>
   </div>
