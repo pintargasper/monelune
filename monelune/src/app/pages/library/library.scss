@@ -193,6 +193,35 @@
   }
 }
 
+.library-refresh-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--ml-text-muted);
+  font-size: var(--ml-font-xs);
+  animation: refresh-fade 1.5s ease-in-out infinite;
+}
+
+.refresh-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: var(--ml-primary);
+  border-radius: 50%;
+}
+
+@keyframes refresh-fade {
+  0%, 100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
 .library-navigation {
   display: flex;
   align-items: center;
@@ -355,5 +384,18 @@
   .library-navigation-button {
     gap: 5px;
     padding: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-refresh-indicator,
+  .stat-skeleton-value,
+  .stat-skeleton-label {
+    animation: none;
+  }
+
+  .stat-card,
+  .library-navigation-button {
+    transition: none;
   }
 }

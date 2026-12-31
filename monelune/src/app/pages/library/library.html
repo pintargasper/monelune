@@ -2,19 +2,17 @@
   <div class="container library-container">
     <section class="library-header">
       <div class="library-heading">
-        <span class="section-eyebrow"><i class="bi bi-collection"></i> YOUR PERSONAL COLLECTION</span>
+        <span class="section-eyebrow"><i class="bi bi-collection"></i>YOUR PERSONAL COLLECTION</span>
         <h1 class="library-title">My <span>Library</span></h1>
         <p class="library-description">Keep track of everything you want to watch, have watched and rated</p>
       </div>
-
       <section class="collection-overview" aria-label="Collection statistics">
         <div class="collection-heading">
           <div>
-            <span class="section-eyebrow"><i class="bi bi-bar-chart"></i> COLLECTION OVERVIEW</span>
+            <span class="section-eyebrow"><i class="bi bi-bar-chart"></i>COLLECTION OVERVIEW</span>
             <h2 class="collection-title">Your Collection</h2>
           </div>
         </div>
-
         @if (statsError) {
           <div class="stats-error" role="alert">
             <i class="bi bi-exclamation-circle"></i>
@@ -97,7 +95,6 @@
           >
             All
           </button>
-
           <button
             type="button"
             class="library-navigation-button"
@@ -107,7 +104,6 @@
           >
             In Library
           </button>
-
           <button
             type="button"
             class="library-navigation-button"
@@ -117,7 +113,6 @@
           >
             Watched
           </button>
-
           <button
             type="button"
             class="library-navigation-button"
@@ -161,6 +156,13 @@
           </button>
         </div>
       </div>
+
+      @if (refreshing || statsRefreshing) {
+        <div class="library-refresh-indicator" role="status" aria-live="polite">
+          <span class="refresh-dot"></span>
+          Updating collection
+        </div>
+      }
     </section>
 
     <app-media-grid
@@ -172,6 +174,5 @@
       [totalResults]="totalResults"
       (loadMore)="onLoadMore()"
     />
-
   </div>
 </main>

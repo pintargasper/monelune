@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { Observable, Subscription, finalize } from 'rxjs';
+import { Observable, Subscription, finalize, forkJoin, map } from 'rxjs';
 import { IDiscoverMediaItem, IDiscoverPageResponse, ILibraryPageParams, ILibraryStats, LibraryFilter, LibraryMediaType, MediaType } from '../../core/models/media.models';
 import { LibraryService } from '../../core/services/library.service';
 import { MediaGrid } from '../discover/components/media-grid/media-grid';
@@ -39,6 +39,8 @@ export class Library implements OnInit, OnDestroy {
   error: boolean = false;
   statsLoading: boolean = true;
   statsError: boolean = false;
+  refreshing: boolean = false;
+  statsRefreshing: boolean = false;
 
   ngOnInit(): void {
     this.libraryChangedSubscription = this.libraryService.libraryChanged$.subscribe((): void => {
@@ -53,8 +55,8 @@ export class Library implements OnInit, OnDestroy {
 
       const nextFilter: LibraryFilter = validFilters.includes(requestedFilter as LibraryFilter) ? (requestedFilter as LibraryFilter) : 'all';
       const nextMediaType: LibraryMediaType = validMediaTypes.includes(requestedMediaType as LibraryMediaType,) ? (requestedMediaType as LibraryMediaType) : 'all';
-
       const firstInitialization: boolean = !this.initialized;
+
       const filtersChanged: boolean = this.filter !== nextFilter || this.mediaType !== nextMediaType;
       const mediaTypeChanged: boolean = this.mediaType !== nextMediaType;
 
@@ -96,40 +98,60 @@ export class Library implements OnInit, OnDestroy {
         mediaType: mediaType === 'all' ? null : mediaType,
       },
       queryParamsHandling: 'merge',
-    }).then((_ : boolean): null => null);
+    }).then((_: boolean): null => null);
   }
 
-  private loadLibrary(): void {
+  private loadLibrary(preserveResults: boolean = false): void {
     this.cancelLibraryRequest();
 
-    this.page = 1;
-    this.totalPages = 0;
-    this.totalResults = 0;
-    this.results = [];
-    this.loading = true;
+    const requestedPageCount: number = preserveResults ? Math.max(this.page, 1) : 1;
+    if (!preserveResults) {
+      this.page = 1;
+      this.totalPages = 0;
+      this.totalResults = 0;
+      this.results = [];
+      this.loading = true;
+      this.refreshing = false;
+    } else this.refreshing = true;
+
     this.error = false;
 
     const requestId: number = ++this.libraryRequestId;
+    const requests: Observable<IDiscoverPageResponse>[] = Array.from(
+      { length: requestedPageCount },
+      (_: unknown, index: number): Observable<IDiscoverPageResponse> =>
+        this.fetchLibrary(index + 1),
+    );
 
-    this.librarySubscription = this.fetchLibrary(1).pipe(finalize((): void => {
+    this.librarySubscription = forkJoin(requests).pipe(map((responses: IDiscoverPageResponse[]): IDiscoverPageResponse => {
+      const lastResponse: IDiscoverPageResponse = responses[responses.length - 1];
+      const refreshedResults: IDiscoverMediaItem[] = responses.flatMap((response: IDiscoverPageResponse): IDiscoverMediaItem[] => response.results ?? []);
+      return {
+        ...lastResponse,
+        results: refreshedResults,
+        page: Math.min(requestedPageCount, lastResponse.totalPages ?? requestedPageCount),
+      };
+    }), finalize((): void => {
       if (requestId !== this.libraryRequestId) return;
       this.loading = false;
+      this.refreshing = false;
       this.cdr.markForCheck();
-    })).subscribe({
+    })
+    ).subscribe({
       next: (response: IDiscoverPageResponse): void => {
         if (requestId !== this.libraryRequestId) return;
         this.handleResponse(response, false);
       },
       error: (): void => {
         if (requestId !== this.libraryRequestId) return;
-        this.error = true;
+        this.error = !preserveResults;
         this.cdr.markForCheck();
       }
     });
   }
 
   private loadNextPage(): void {
-    if (this.loading || this.totalPages === 0 || this.page >= this.totalPages) return;
+    if (this.loading || this.refreshing || this.totalPages === 0 || this.page >= this.totalPages) return;
 
     const requestId: number = ++this.libraryRequestId;
     const nextPage: number = this.page + 1;
@@ -190,22 +212,26 @@ export class Library implements OnInit, OnDestroy {
 
   private refreshLibrary(): void {
     if (!this.initialized) return;
-    this.loadLibrary();
-    this.loadLibraryStats();
+    this.loadLibrary(true);
+    this.loadLibraryStats(true);
   }
 
-  private loadLibraryStats(): void {
+  private loadLibraryStats(preserveStats: boolean = false): void {
     this.cancelStatsRequest();
 
-    this.stats = null;
-    this.statsLoading = true;
+    if (!preserveStats) {
+      this.stats = null;
+      this.statsLoading = true;
+      this.statsRefreshing = false;
+    } else this.statsRefreshing = true;
+
     this.statsError = false;
 
     const requestId: number = ++this.statsRequestId;
-
     this.statsSubscription = this.libraryService.getLibraryStats(this.mediaType).pipe(finalize((): void => {
       if (requestId !== this.statsRequestId) return;
       this.statsLoading = false;
+      this.statsRefreshing = false;
       this.cdr.markForCheck();
     })).subscribe({
       next: (response: ILibraryStats): void => {
@@ -215,7 +241,7 @@ export class Library implements OnInit, OnDestroy {
       },
       error: (): void => {
         if (requestId !== this.statsRequestId) return;
-        this.statsError = true;
+        this.statsError = this.stats === null;
         this.cdr.markForCheck();
       }
     });
