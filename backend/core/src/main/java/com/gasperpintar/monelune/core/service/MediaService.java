@@ -10,8 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -25,6 +28,12 @@ public class MediaService {
 
     public UserMedia.MediaStateResponse getState(UUID ownerId, UserMedia.Type mediaType, Long tmdbId) {
         return mediaRepository.findByOwnerIdAndTmdbIdAndMediaType(ownerId, tmdbId, mediaType).map(UserMedia.MediaStateResponse::from).orElseGet(UserMedia.MediaStateResponse::empty);
+    }
+
+    public Map<Long, UserMedia.MediaStateResponse> getStates(UUID ownerId, UserMedia.Type mediaType, Collection<Integer> tmdbIds) {
+        if (ownerId == null || tmdbIds == null || tmdbIds.isEmpty()) return Map.of();
+        Collection<Long> ids = tmdbIds.stream().map(Integer::longValue).toList();
+        return mediaRepository.findAllByOwnerIdAndTmdbIdInAndMediaType(ownerId, ids, mediaType).stream().collect(Collectors.toMap(Media::getTmdbId, UserMedia.MediaStateResponse::from));
     }
 
     @Transactional

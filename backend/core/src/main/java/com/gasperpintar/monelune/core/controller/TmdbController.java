@@ -2,10 +2,15 @@ package com.gasperpintar.monelune.core.controller;
 
 import com.gasperpintar.monelune.core.model.Tmdb;
 import com.gasperpintar.monelune.core.service.TmdbService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Objects;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/core/media")
@@ -18,22 +23,23 @@ public class TmdbController {
     }
 
     @GetMapping("/home")
-    public Tmdb.HomePageResponse getHomePage() {
-        return tmdbService.getHomePage();
+    public Tmdb.HomePageResponse getHomePage(@AuthenticationPrincipal Jwt jwt) {
+        return tmdbService.getHomePage(getUserId(jwt));
     }
 
     @GetMapping("/movie")
-    public Tmdb.MediaPageResponse getMovies() {
-        return tmdbService.getMoviePage();
+    public Tmdb.MediaPageResponse getMovies(@AuthenticationPrincipal Jwt jwt) {
+        return tmdbService.getMoviePage(getUserId(jwt));
     }
 
     @GetMapping("/tv")
-    public Tmdb.MediaPageResponse getTvShows() {
-        return tmdbService.getTvPage();
+    public Tmdb.MediaPageResponse getTvShows(@AuthenticationPrincipal Jwt jwt) {
+        return tmdbService.getTvPage(getUserId(jwt));
     }
 
     @GetMapping("/discover")
     public Tmdb.DiscoverPageResponse discover(
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "ALL") String type,
             @RequestParam(required = false) String query,
             @RequestParam(required = false) Integer genreId,
@@ -42,6 +48,10 @@ public class TmdbController {
             @RequestParam(defaultValue = "popularity.desc") String sortBy,
             @RequestParam(defaultValue = "1") Integer page
     ) {
-        return tmdbService.discover(type, query, genreId, year, minRating, sortBy, page);
+        return tmdbService.discover(getUserId(jwt), type, query, genreId, year, minRating, sortBy, page);
+    }
+
+    private UUID getUserId(Jwt jwt) {
+        return jwt == null ? null : UUID.fromString(Objects.requireNonNull(jwt.getSubject()));
     }
 }

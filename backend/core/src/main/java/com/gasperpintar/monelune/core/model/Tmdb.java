@@ -1,6 +1,7 @@
 package com.gasperpintar.monelune.core.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.annotation.JsonNaming;
 
@@ -43,6 +44,7 @@ public class Tmdb {
     ) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record DiscoverMediaItemResponse(
             int id,
             String title,
@@ -58,10 +60,12 @@ public class Tmdb {
             Boolean adult,
             Boolean video,
             List<Integer> genreIds,
-            MediaType mediaType
+            MediaType mediaType,
+            UserMedia.MediaStateResponse userState
     ) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record MediaItemResponse(
             int id,
             MediaType mediaType,
@@ -78,7 +82,8 @@ public class Tmdb {
             Boolean adult,
             Boolean video,
             AvailabilityStatus availabilityStatus,
-            List<Integer> genreIds
+            List<Integer> genreIds,
+            UserMedia.MediaStateResponse userState
     ) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
