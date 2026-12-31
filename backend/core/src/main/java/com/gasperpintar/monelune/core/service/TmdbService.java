@@ -1,5 +1,6 @@
 package com.gasperpintar.monelune.core.service;
 
+import com.gasperpintar.monelune.core.entity.Media;
 import com.gasperpintar.monelune.core.model.Tmdb;
 import com.gasperpintar.monelune.core.model.UserMedia;
 import org.jetbrains.annotations.Contract;
@@ -7,6 +8,7 @@ import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -44,6 +46,20 @@ public class TmdbService {
         this.client = client;
         this.mediaService = mediaService;
     }
+
+    public Tmdb.DiscoverPageResponse getLibrary(UUID ownerId, String filter, Integer page) {
+        int requestedPage = page == null ? 1 : page;
+
+        if (requestedPage < 1 || requestedPage > MAX_PAGE) throw badRequest("Page must be between 1 and 500.");
+        Page<Media> mediaPage = mediaService.getLibraryPage(ownerId, filter, requestedPage);
+
+        List<CompletableFuture<Tmdb.DiscoverMediaItemResponse>> futures = mediaPage.getContent()
+                .stream().map(media -> CompletableFuture.supplyAsync(() -> fetchLibraryItem(media))).toList();
+        List<Tmdb.DiscoverMediaItemResponse> results = futures.stream().map(CompletableFuture::join).toList();
+
+        return new Tmdb.DiscoverPageResponse(requestedPage, mediaPage.getTotalPages(), Math.toIntExact(mediaPage.getTotalElements()), results);
+    }
+
 
     public Tmdb.HomePageResponse getHomePage(UUID ownerId) {
         CompletableFuture<List<Tmdb.TmdbMovie>> trendingMoviesFuture = fetchAsync("/trending/movie/week", MOVIES);
@@ -145,6 +161,37 @@ public class TmdbService {
         if (!normalizedQuery.isBlank()) response = searchMedia(mediaType, normalizedQuery, genreId, year, minRating, requestedPage);
         else response = discoverMedia(mediaType, genreId, year, minRating, requestedSort, requestedPage);
         return attachUserStates(response, ownerId);
+    }
+
+    private Tmdb.@NonNull DiscoverMediaItemResponse fetchLibraryItem(@NonNull Media media) {
+        if (media.getMediaType() == UserMedia.Type.MOVIE) {
+            Tmdb.TmdbMovie movie = client.get().uri(uriBuilder -> uriBuilder
+                            .path("/movie/{id}")
+                            .queryParam("language", LANGUAGE)
+                            .build(media.getTmdbId()))
+                    .retrieve()
+                    .body(Tmdb.TmdbMovie.class);
+
+            if (movie == null) throw new IllegalStateException("TMDB returned an empty movie response.");
+            return withLibraryUserState(mapDiscoverMovie(movie), media);
+        }
+
+        Tmdb.TmdbTvShow show = client.get().uri(uriBuilder -> uriBuilder
+                .path("/tv/{id}")
+                .queryParam("language", LANGUAGE)
+                .build(media.getTmdbId())).retrieve().body(Tmdb.TmdbTvShow.class);
+
+        if (show == null) throw new IllegalStateException("TMDB returned an empty TV show response.");
+        return withLibraryUserState(mapDiscoverTvShow(show), media);
+    }
+
+    @Contract("_, _ -> new")
+    private Tmdb.@NonNull DiscoverMediaItemResponse withLibraryUserState(Tmdb.@NonNull DiscoverMediaItemResponse item, Media media) {
+        return new Tmdb.DiscoverMediaItemResponse(
+                item.id(), item.title(), item.originalTitle(), item.originalLanguage(), item.posterPath(),
+                item.backdropPath(), item.overview(), item.releaseDate(), item.voteAverage(), item.voteCount(),
+                item.popularity(), item.adult(), item.video(), item.genreIds(), item.mediaType(), UserMedia.MediaStateResponse.from(media)
+        );
     }
 
     private void validateDiscover(int page, Integer year, Double minRating, String sortBy) {
