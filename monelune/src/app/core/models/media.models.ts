@@ -1,6 +1,12 @@
 export type MediaType = 'movie' | 'tv';
 export type AvailabilityStatus = 'IN_CINEMAS' | 'COMING_SOON' | 'AIRING_TODAY' | 'AIRING_SOON' | null;
 
+export interface IMediaState {
+  inLibrary: boolean;
+  watched: boolean;
+  rating: number | null;
+}
+
 export interface IMediaItem {
   id: number;
   mediaType: MediaType;
@@ -18,6 +24,7 @@ export interface IMediaItem {
   video: boolean | null;
   availabilityStatus: AvailabilityStatus;
   genreIds: number[];
+  userState?: IMediaState | null;
 }
 
 export interface IMediaGenre {
@@ -58,10 +65,4 @@ export interface IDiscoverParams {
   minRating?: number;
   sortBy?: string;
   page?: number;
-}
-
-export interface IMediaState {
-  inLibrary: boolean;
-  watched: boolean;
-  rating: number | null;
 }

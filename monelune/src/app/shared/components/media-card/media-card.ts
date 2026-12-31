@@ -1,7 +1,7 @@
 import { AsyncPipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject, SimpleChange, } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, distinctUntilChanged, finalize, map, Observable, of, switchMap, take } from 'rxjs';
+import { finalize, Observable } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { TmdbService } from '../../../core/services/tmdb.service';
 import { MediaStatusService, MediaDisplayStatus, } from '../../../core/services/media-status.service';
@@ -40,30 +40,14 @@ export class MediaCard implements OnChanges {
 
   currentState: IMediaState | null = null;
   isUpdating: boolean = false;
-  private hasLoadedState: boolean = false;
 
   get mediaType(): MediaType {
     return this.item.mediaType;
   }
 
-  constructor() {
-    this.currentUser$.pipe(map((user: IUserResponse | null): string | null => user?.id ?? null),
-      distinctUntilChanged(), takeUntilDestroyed(this.destroyRef),).subscribe((): void => {
-        this.hasLoadedState = false;
-        this.currentState = null;
-        this.cdr.markForCheck();
-      });
-  }
-
   ngOnChanges(changes: SimpleChanges): void {
-    const itemChange: SimpleChange = changes['item'];
-    if (!(itemChange
-      && (itemChange.previousValue?.id !== itemChange.currentValue?.id ||
-        itemChange.previousValue?.mediaType !== itemChange.currentValue?.mediaType))) {
-      return;
-    }
-    this.hasLoadedState = false;
-    this.currentState = null;
+    if (!changes['item']) return;
+    this.currentState = this.item.userState ? { ...this.item.userState } : null;
     this.cdr.markForCheck();
   }
 
@@ -93,56 +77,53 @@ export class MediaCard implements OnChanges {
     image.src = this.fallbackPosterUrl;
   }
 
-  loadUserState(): void {
-    if (this.hasLoadedState || !this.authService.getAccessToken()) return;
-    this.hasLoadedState = true;
-
-    this.mediaService.getState(this.mediaType, this.item.id).pipe(take(1), takeUntilDestroyed(this.destroyRef),
-      catchError((): Observable<null> => {
-        this.hasLoadedState = false;
-        return of(null);
-      }),
-    ).subscribe((state: IMediaState | null): void => {
-      if (!state) return;
-      this.currentState = { ...state };
-      this.cdr.markForCheck();
-    });
-  }
-
   onUserAction(action: MediaCardActionType): void {
-    if (this.isUpdating || !this.authService.getAccessToken() || action === 'watchlist') return;
+    if (this.isUpdating || !this.authService.getAccessToken() || action === 'watchlist') {
+      console.warn('[MediaCard] Action blocked.');
+      return;
+    }
 
+    const previousState: IMediaState = {
+      inLibrary: this.currentState?.inLibrary ?? false,
+      watched: this.currentState?.watched ?? false,
+      rating: this.currentState?.rating ?? null,
+    };
+
+    const updatedState: IMediaState = {
+      ...previousState,
+      inLibrary: action === 'library' ? !previousState.inLibrary : previousState.inLibrary,
+      watched: action === 'watched' ? !previousState.watched : previousState.watched,
+    };
+
+    this.setState(updatedState);
     this.isUpdating = true;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
 
-    this.mediaService.getState(this.mediaType, this.item.id).pipe(take(1),
-      switchMap((currentState: IMediaState): Observable<IMediaState> => {
-          const updatedState: IMediaState = {
-            ...currentState,
-            inLibrary: action === 'library' ? !currentState.inLibrary : currentState.inLibrary,
-            watched: action === 'watched' ? !currentState.watched : currentState.watched,
-          };
-          return this.mediaService.updateState(this.mediaType, this.item.id, updatedState);
-        }),
-        takeUntilDestroyed(this.destroyRef),
-        finalize((): void => {
-          this.isUpdating = false;
-          this.cdr.markForCheck();
+    this.mediaService.updateState(this.mediaType, this.item.id, updatedState).pipe(
+      takeUntilDestroyed(this.destroyRef), finalize((): void => {
+        this.isUpdating = false;
+        this.cdr.detectChanges();
       }),
     ).subscribe({
-      next: (updatedState: IMediaState): void => {
-        this.currentState = { ...updatedState };
-        this.hasLoadedState = true;
-        this.cdr.markForCheck();
+      next: (state: IMediaState): void => {
+        this.setState(state);
         this.userAction.emit({
           action,
           mediaId: this.item.id,
           mediaType: this.mediaType,
         });
+        this.cdr.detectChanges();
       },
-      error: (error: unknown): void => {
-        console.error('[MediaCard] Failed to update state:', error);
-      },
+      error: (_: unknown): void => {
+        this.setState(previousState);
+        this.cdr.detectChanges();
+      }
     });
+  }
+
+  private setState(state: IMediaState): void {
+    this.currentState = { ...state };
+    this.item.userState = { ...state };
+    this.cdr.markForCheck();
   }
 }

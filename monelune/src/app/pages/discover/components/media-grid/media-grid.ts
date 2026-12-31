@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, } from '@angular/core';
-import { IDiscoverMediaItem, IMediaItem } from '../../../../core/models/media.models';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { IDiscoverMediaItem, IMediaItem, IMediaState } from '../../../../core/models/media.models';
 import { MediaCard } from '../../../../shared/components/media-card/media-card';
 
 @Component({
@@ -9,8 +9,7 @@ import { MediaCard } from '../../../../shared/components/media-card/media-card';
   templateUrl: './media-grid.html',
   styleUrl: './media-grid.scss',
 })
-export class MediaGrid implements AfterViewInit, OnDestroy {
-
+export class MediaGrid implements AfterViewInit, OnChanges, OnDestroy {
   @Input() results: IDiscoverMediaItem[] = [];
   @Input() loading: boolean = false;
   @Input() error: boolean = false;
@@ -23,7 +22,40 @@ export class MediaGrid implements AfterViewInit, OnDestroy {
   private scrollTrigger!: ElementRef<HTMLElement>;
   private observer?: IntersectionObserver;
 
-  readonly skeletonItems: number[] = Array.from({ length: 10 }, (_: unknown, index: number): number => index);
+  private readonly mediaItemCache: Map<string, IMediaItem> = new Map<string, IMediaItem>();
+  readonly skeletonItems: number[] = Array.from(
+    { length: 10 },
+    (_: unknown, index: number): number => index,
+  );
+
+  mediaItems: IMediaItem[] = [];
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['results']) return;
+
+    this.mediaItems = this.results.map((item: IDiscoverMediaItem): IMediaItem => {
+      const key: string = `${item.mediaType}-${item.id}`;
+      const cachedItem: IMediaItem | undefined = this.mediaItemCache.get(key);
+
+      if (cachedItem) {
+        const currentUserState: IMediaState | null | undefined = cachedItem.userState;
+        Object.assign(cachedItem, item, {
+          availabilityStatus: null,
+        });
+
+        if (currentUserState !== undefined) cachedItem.userState = currentUserState;
+        return cachedItem;
+      }
+
+      const mediaItem: IMediaItem = {
+        ...item,
+        availabilityStatus: null,
+      };
+
+      this.mediaItemCache.set(key, mediaItem);
+      return mediaItem;
+    });
+  }
 
   ngAfterViewInit(): void {
     this.observer = new IntersectionObserver(
@@ -53,12 +85,5 @@ export class MediaGrid implements AfterViewInit, OnDestroy {
 
   get hasMoreResults(): boolean {
     return this.page < this.totalPages;
-  }
-
-  toMediaItem(item: IDiscoverMediaItem): IMediaItem {
-    return {
-      ...item,
-      availabilityStatus: null,
-    };
   }
 }
