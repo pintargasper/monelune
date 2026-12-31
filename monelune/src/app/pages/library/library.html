@@ -1,0 +1,177 @@
+<main class="library-page">
+  <div class="container library-container">
+    <section class="library-header">
+      <div class="library-heading">
+        <span class="section-eyebrow"><i class="bi bi-collection"></i> YOUR PERSONAL COLLECTION</span>
+        <h1 class="library-title">My <span>Library</span></h1>
+        <p class="library-description">Keep track of everything you want to watch, have watched and rated</p>
+      </div>
+
+      <section class="collection-overview" aria-label="Collection statistics">
+        <div class="collection-heading">
+          <div>
+            <span class="section-eyebrow"><i class="bi bi-bar-chart"></i> COLLECTION OVERVIEW</span>
+            <h2 class="collection-title">Your Collection</h2>
+          </div>
+        </div>
+
+        @if (statsError) {
+          <div class="stats-error" role="alert">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>Unable to load collection statistics</span>
+            <button type="button" class="stats-retry" (click)="onRetryStats()">Try again</button>
+          </div>
+        } @else {
+          <div class="collection-stats">
+            <article class="stat-card">
+              <div class="stat-icon">
+                <i class="bi bi-collection"></i>
+              </div>
+              <div class="stat-content">
+                @if (statsLoading) {
+                  <span class="stat-skeleton-value"></span>
+                  <span class="stat-skeleton-label"></span>
+                } @else {
+                  <span class="stat-value">{{ stats?.total ?? 0 }}</span>
+                  <span class="stat-label">Total Titles</span>
+                }
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon">
+                <i class="bi bi-bookmark"></i>
+              </div>
+              <div class="stat-content">
+                @if (statsLoading) {
+                  <span class="stat-skeleton-value"></span>
+                  <span class="stat-skeleton-label"></span>
+                } @else {
+                  <span class="stat-value">{{ stats?.inLibrary ?? 0 }}</span>
+                  <span class="stat-label">In Library</span>
+                }
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon">
+                <i class="bi bi-eye"></i>
+              </div>
+              <div class="stat-content">
+                @if (statsLoading) {
+                  <span class="stat-skeleton-value"></span>
+                  <span class="stat-skeleton-label"></span>
+                } @else {
+                  <span class="stat-value">{{ stats?.watched ?? 0 }}</span>
+                  <span class="stat-label">Watched</span>
+                }
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon">
+                <i class="bi bi-star"></i>
+              </div>
+              <div class="stat-content">
+                @if (statsLoading) {
+                  <span class="stat-skeleton-value"></span>
+                  <span class="stat-skeleton-label"></span>
+                } @else {
+                  <span class="stat-value">{{ stats?.rated ?? 0 }}</span>
+                  <span class="stat-label">Rated</span>
+                }
+              </div>
+            </article>
+          </div>
+        }
+      </section>
+
+      <div class="library-navigation">
+        <div class="library-navigation-group" role="group" aria-label="Collection filter">
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="filter === 'all'"
+            [attr.aria-pressed]="filter === 'all'"
+            (click)="onFilterChange('all')"
+          >
+            All
+          </button>
+
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="filter === 'library'"
+            [attr.aria-pressed]="filter === 'library'"
+            (click)="onFilterChange('library')"
+          >
+            In Library
+          </button>
+
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="filter === 'watched'"
+            [attr.aria-pressed]="filter === 'watched'"
+            (click)="onFilterChange('watched')"
+          >
+            Watched
+          </button>
+
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="filter === 'ratings'"
+            [attr.aria-pressed]="filter === 'ratings'"
+            (click)="onFilterChange('ratings')"
+          >
+            Rated
+          </button>
+        </div>
+        <div class="library-navigation-divider"></div>
+        <div class="library-navigation-group media-type-group" role="group" aria-label="Media type">
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="mediaType === 'all'"
+            [attr.aria-pressed]="mediaType === 'all'"
+            (click)="onMediaTypeChange('all')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="mediaType === 'movie'"
+            [attr.aria-pressed]="mediaType === 'movie'"
+            (click)="onMediaTypeChange('movie')"
+          >
+            <i class="bi bi-film"></i>
+            Movies
+          </button>
+          <button
+            type="button"
+            class="library-navigation-button"
+            [class.active]="mediaType === 'tv'"
+            [attr.aria-pressed]="mediaType === 'tv'"
+            (click)="onMediaTypeChange('tv')"
+          >
+            <i class="bi bi-tv"></i>
+            TV Shows
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <app-media-grid
+      [results]="results"
+      [loading]="loading"
+      [error]="error"
+      [page]="page"
+      [totalPages]="totalPages"
+      [totalResults]="totalResults"
+      (loadMore)="onLoadMore()"
+    />
+
+  </div>
+</main>

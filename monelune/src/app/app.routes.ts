@@ -9,6 +9,7 @@ import { guestGuard } from './core/guards/guest.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { Settings } from './pages/settings/settings';
 import { NotFound } from './pages/not-found/not-found';
+import { Library } from './pages/library/library';
 
 export const routes: Routes = [
   {
@@ -53,6 +54,11 @@ export const routes: Routes = [
         component: Settings,
         canActivate: [authGuard],
       },
+      {
+        path: 'library',
+        component: Library,
+        canActivate: [authGuard],
+      }
     ],
   },
   {

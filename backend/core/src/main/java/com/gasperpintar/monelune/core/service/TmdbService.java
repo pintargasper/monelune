@@ -47,16 +47,14 @@ public class TmdbService {
         this.mediaService = mediaService;
     }
 
-    public Tmdb.DiscoverPageResponse getLibrary(UUID ownerId, String filter, Integer page) {
+    public Tmdb.DiscoverPageResponse getLibrary(UUID ownerId, String filter, String mediaType, Integer page) {
         int requestedPage = page == null ? 1 : page;
-
         if (requestedPage < 1 || requestedPage > MAX_PAGE) throw badRequest("Page must be between 1 and 500.");
-        Page<Media> mediaPage = mediaService.getLibraryPage(ownerId, filter, requestedPage);
 
+        Page<Media> mediaPage = mediaService.getLibraryPage(ownerId, filter, mediaType, requestedPage);
         List<CompletableFuture<Tmdb.DiscoverMediaItemResponse>> futures = mediaPage.getContent()
                 .stream().map(media -> CompletableFuture.supplyAsync(() -> fetchLibraryItem(media))).toList();
         List<Tmdb.DiscoverMediaItemResponse> results = futures.stream().map(CompletableFuture::join).toList();
-
         return new Tmdb.DiscoverPageResponse(requestedPage, mediaPage.getTotalPages(), Math.toIntExact(mediaPage.getTotalElements()), results);
     }
 

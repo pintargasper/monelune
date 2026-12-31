@@ -91,4 +91,11 @@ public class UserMedia {
             );
         }
     }
+
+    public record LibraryStatsResponse(
+            long total,
+            long inLibrary,
+            long watched,
+            long rated
+    ) {}
 }

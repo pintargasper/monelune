@@ -39,15 +39,15 @@
     @if (currentUser$ | async) {
       <section class="sidebar-section">
         <span class="sidebar-section-title">My Collection</span>
-        <a routerLink="/library" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
-          <i class="bi bi-collection-play"></i>
+        <a routerLink="/library" [queryParams]="{ filter: 'library' }" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+          <i class="bi bi-bookmark"></i>
           <span>Library</span>
         </a>
-        <a routerLink="/watched" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <a routerLink="/library" [queryParams]="{ filter: 'watched' }" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <i class="bi bi-eye"></i>
           <span>Watched</span>
         </a>
-        <a routerLink="/ratings" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <a routerLink="/library" [queryParams]="{ filter: 'ratings' }" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <i class="bi bi-star"></i>
           <span>Ratings</span>
         </a>

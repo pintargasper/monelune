@@ -1,5 +1,7 @@
 export type MediaType = 'movie' | 'tv';
 export type AvailabilityStatus = 'IN_CINEMAS' | 'COMING_SOON' | 'AIRING_TODAY' | 'AIRING_SOON' | null;
+export type LibraryFilter = 'all' | 'library' | 'watched' | 'ratings';
+export type LibraryMediaType = 'all' | 'movie' | 'tv';
 
 export interface IMediaState {
   inLibrary: boolean;
@@ -65,4 +67,17 @@ export interface IDiscoverParams {
   minRating?: number;
   sortBy?: string;
   page?: number;
+}
+
+export interface ILibraryPageParams {
+  filter: LibraryFilter;
+  mediaType: LibraryMediaType;
+  page: number;
+}
+
+export interface ILibraryStats {
+  total: number;
+  inLibrary: number;
+  watched: number;
+  rated: number;
 }

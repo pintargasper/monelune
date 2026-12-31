@@ -11,7 +11,12 @@ export interface IMediaEndpoints {
   movie: string;
   tv: string;
   discover: string;
-  library: string;
+  library: ILibrary;
+}
+
+export interface ILibrary {
+  core: string;
+  stats: string;
 }
 
 interface IApiConfig {
@@ -39,7 +44,10 @@ export const API_CONFIG: IApiConfig = {
     movie: '/media/movie',
     tv: '/media/tv',
     discover: '/media/discover',
-    library: '/library'
+    library: {
+      core: '/library',
+      stats: '/library/stats'
+    }
   },
 
   imageBaseUrl: 'https://image.tmdb.org/t/p'

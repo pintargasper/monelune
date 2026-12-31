@@ -10,6 +10,7 @@ import { MediaCard } from '../../../../shared/components/media-card/media-card';
   styleUrl: './media-grid.scss',
 })
 export class MediaGrid implements AfterViewInit, OnChanges, OnDestroy {
+
   @Input() results: IDiscoverMediaItem[] = [];
   @Input() loading: boolean = false;
   @Input() error: boolean = false;

@@ -30,9 +30,15 @@ public class MediaController {
     public Tmdb.DiscoverPageResponse getLibrary(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "all") String filter,
+            @RequestParam(defaultValue = "all") String mediaType,
             @RequestParam(defaultValue = "1") Integer page
     ) {
-        return tmdbService.getLibrary(getUserId(jwt), filter, page);
+        return tmdbService.getLibrary(getUserId(jwt), filter, mediaType, page);
+    }
+
+    @GetMapping("/stats")
+    public UserMedia.LibraryStatsResponse getLibraryStats(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue = "all") String mediaType) {
+        return mediaService.getLibraryStats(getUserId(jwt), mediaType);
     }
 
     @PutMapping
