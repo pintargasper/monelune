@@ -11,6 +11,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriBuilder;
@@ -52,12 +53,11 @@ public class TmdbService {
         if (requestedPage < 1 || requestedPage > MAX_PAGE) throw badRequest("Page must be between 1 and 500.");
 
         Page<Media> mediaPage = mediaService.getLibraryPage(ownerId, filter, mediaType, requestedPage);
-        List<CompletableFuture<Tmdb.DiscoverMediaItemResponse>> futures = mediaPage.getContent()
-                .stream().map(media -> CompletableFuture.supplyAsync(() -> fetchLibraryItem(media))).toList();
+
+        List<CompletableFuture<Tmdb.DiscoverMediaItemResponse>> futures = mediaPage.getContent().stream().map(media -> CompletableFuture.supplyAsync(() -> fetchLibraryItem(media))).toList();
         List<Tmdb.DiscoverMediaItemResponse> results = futures.stream().map(CompletableFuture::join).toList();
         return new Tmdb.DiscoverPageResponse(requestedPage, mediaPage.getTotalPages(), Math.toIntExact(mediaPage.getTotalElements()), results);
     }
-
 
     public Tmdb.HomePageResponse getHomePage(UUID ownerId) {
         CompletableFuture<List<Tmdb.TmdbMovie>> trendingMoviesFuture = fetchAsync("/trending/movie/week", MOVIES);
@@ -76,7 +76,10 @@ public class TmdbService {
         Set<Integer> onTheAirTvShowIds = tvShowIds(onTheAirFuture.join());
         Set<Integer> airingTodayTvShowIds = tvShowIds(airingTodayFuture.join());
 
-        Tmdb.HomePageResponse response = new Tmdb.HomePageResponse(mapMovies(trendingMovies, nowPlayingMovieIds, upcomingMovieIds), mapTvShows(trendingTvShows, onTheAirTvShowIds, airingTodayTvShowIds));
+        Tmdb.HomePageResponse response = new Tmdb.HomePageResponse(
+                mapMovies(trendingMovies, nowPlayingMovieIds, upcomingMovieIds),
+                mapTvShows(trendingTvShows, onTheAirTvShowIds, airingTodayTvShowIds)
+        );
         return attachUserStates(response, ownerId);
     }
 
@@ -140,12 +143,13 @@ public class TmdbService {
 
     public Tmdb.DiscoverPageResponse discover(UUID ownerId, String type, String query, Integer genreId, Integer year, Double minRating, String sortBy, Integer page) {
         Tmdb.MediaType mediaType;
+
         if (type == null || type.isBlank()) mediaType = Tmdb.MediaType.ALL;
         else {
             try {
                 mediaType = Tmdb.MediaType.valueOf(type.trim().toUpperCase());
             } catch (IllegalArgumentException exception) {
-                throw badRequest("Type must be ALL, MOVIE or TV.");
+                throw badRequest("Type must be ALL, MOVIE or TV");
             }
         }
 
@@ -154,11 +158,93 @@ public class TmdbService {
         String normalizedQuery = query == null ? "" : query.trim();
 
         validateDiscover(requestedPage, year, minRating, requestedSort);
-
         Tmdb.DiscoverPageResponse response;
+
         if (!normalizedQuery.isBlank()) response = searchMedia(mediaType, normalizedQuery, genreId, year, minRating, requestedPage);
         else response = discoverMedia(mediaType, genreId, year, minRating, requestedSort, requestedPage);
         return attachUserStates(response, ownerId);
+    }
+
+    public Tmdb.MediaDetailsResponse getMovieDetails(UUID ownerId, int id) {
+        validateMediaId(id);
+        try {
+            Tmdb.TmdbMovieDetails movie = client.get().uri(uriBuilder -> uriBuilder
+                            .path("/movie/{id}")
+                            .queryParam("language", LANGUAGE)
+                            .queryParam("append_to_response", "credits,videos")
+                            .build(id)
+                    ).retrieve().body(Tmdb.TmdbMovieDetails.class);
+
+            if (movie == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found.");
+            return mapMovieDetails(ownerId, movie);
+        } catch (HttpClientErrorException.NotFound exception) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Movie not found");
+        }
+    }
+
+    public Tmdb.MediaDetailsResponse getTvDetails(UUID ownerId, int id) {
+        validateMediaId(id);
+        try {
+            Tmdb.TmdbTvDetails show = client.get().uri(uriBuilder -> uriBuilder
+                            .path("/tv/{id}")
+                            .queryParam("language", LANGUAGE)
+                            .queryParam("append_to_response", "credits,videos")
+                            .build(id)
+                    ).retrieve().body(Tmdb.TmdbTvDetails.class);
+            if (show == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "TV show not found");
+            return mapTvDetails(ownerId, show);
+        } catch (HttpClientErrorException.NotFound exception) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "TV show not found");
+        }
+    }
+
+    private void validateMediaId(int id) {
+        if (id <= 0) throw badRequest("Media ID must be a positive number");
+    }
+
+    @Contract("_, _ -> new")
+    private Tmdb.@NonNull MediaDetailsResponse mapMovieDetails(UUID ownerId, Tmdb.@NonNull TmdbMovieDetails movie) {
+        Set<Integer> relatedIds = new HashSet<>();
+        relatedIds.add(movie.id());
+
+        Map<Long, UserMedia.MediaStateResponse> states = mediaService.getStates(ownerId, UserMedia.Type.MOVIE, relatedIds);
+        return new Tmdb.MediaDetailsResponse(
+                movie.id(), Tmdb.MediaType.MOVIE, movie.title(), movie.originalTitle(), movie.tagline(),
+                movie.overview(), movie.posterPath(), movie.backdropPath(), movie.releaseDate(), movie.voteAverage(),
+                movie.voteCount(), movie.popularity(), movie.runtime(), null, null, null,
+                movie.status(), safeGenres(movie.genres()), safeCredits(movie.credits()), safeVideos(movie.videos()),
+                states.getOrDefault((long) movie.id(), UserMedia.MediaStateResponse.empty())
+        );
+    }
+
+    @Contract("_, _ -> new")
+    private Tmdb.@NonNull MediaDetailsResponse mapTvDetails(UUID ownerId, Tmdb.@NonNull TmdbTvDetails show) {
+        Set<Integer> relatedIds = new HashSet<>();
+        relatedIds.add(show.id());
+        Map<Long, UserMedia.MediaStateResponse> states = mediaService.getStates(ownerId, UserMedia.Type.TV, relatedIds);
+        return new Tmdb.MediaDetailsResponse(
+                show.id(), Tmdb.MediaType.TV, show.name(), show.originalName(), show.tagline(), show.overview(),
+                show.posterPath(), show.backdropPath(), show.firstAirDate(), show.voteAverage(), show.voteCount(),
+                show.popularity(), null, show.episodeRunTime(), show.numberOfSeasons(), show.numberOfEpisodes(),
+                show.status(), safeGenres(show.genres()), safeCredits(show.credits()), safeVideos(show.videos()),
+                states.getOrDefault((long) show.id(), UserMedia.MediaStateResponse.empty())
+        );
+    }
+
+    @Contract(value = "!null -> param1", pure = true)
+    private @NonNull List<Tmdb.TmdbGenre> safeGenres(List<Tmdb.TmdbGenre> genres) {
+        return genres == null ? List.of() : genres;
+    }
+
+    @Contract("_ -> new")
+    private Tmdb.@NonNull TmdbCredits safeCredits(Tmdb.TmdbCredits credits) {
+        if (credits == null) return new Tmdb.TmdbCredits(List.of(), List.of());
+        return new Tmdb.TmdbCredits(credits.cast() == null ? List.of() : credits.cast(), credits.crew() == null ? List.of() : credits.crew());
+    }
+
+    private List<Tmdb.TmdbVideo> safeVideos(Tmdb.TmdbVideosResponse videos) {
+        if (videos == null || videos.results() == null) return List.of();
+        return videos.results().stream().filter(video -> video.key() != null && !video.key().isBlank()).limit(10).toList();
     }
 
     private Tmdb.@NonNull DiscoverMediaItemResponse fetchLibraryItem(@NonNull Media media) {
@@ -166,19 +252,16 @@ public class TmdbService {
             Tmdb.TmdbMovie movie = client.get().uri(uriBuilder -> uriBuilder
                             .path("/movie/{id}")
                             .queryParam("language", LANGUAGE)
-                            .build(media.getTmdbId()))
-                    .retrieve()
-                    .body(Tmdb.TmdbMovie.class);
-
+                            .build(media.getTmdbId())).retrieve().body(Tmdb.TmdbMovie.class);
             if (movie == null) throw new IllegalStateException("TMDB returned an empty movie response.");
             return withLibraryUserState(mapDiscoverMovie(movie), media);
         }
 
         Tmdb.TmdbTvShow show = client.get().uri(uriBuilder -> uriBuilder
-                .path("/tv/{id}")
-                .queryParam("language", LANGUAGE)
-                .build(media.getTmdbId())).retrieve().body(Tmdb.TmdbTvShow.class);
-
+                        .path("/tv/{id}")
+                        .queryParam("language", LANGUAGE)
+                        .build(media.getTmdbId())
+                ).retrieve().body(Tmdb.TmdbTvShow.class);
         if (show == null) throw new IllegalStateException("TMDB returned an empty TV show response.");
         return withLibraryUserState(mapDiscoverTvShow(show), media);
     }
@@ -188,15 +271,16 @@ public class TmdbService {
         return new Tmdb.DiscoverMediaItemResponse(
                 item.id(), item.title(), item.originalTitle(), item.originalLanguage(), item.posterPath(),
                 item.backdropPath(), item.overview(), item.releaseDate(), item.voteAverage(), item.voteCount(),
-                item.popularity(), item.adult(), item.video(), item.genreIds(), item.mediaType(), UserMedia.MediaStateResponse.from(media)
+                item.popularity(), item.adult(), item.video(), item.genreIds(), item.mediaType(),
+                UserMedia.MediaStateResponse.from(media)
         );
     }
 
     private void validateDiscover(int page, Integer year, Double minRating, String sortBy) {
-        if (page < 1 || page > MAX_PAGE) throw badRequest("Page must be between 1 and 500.");
-        if (year != null && (year < 1870 || year > 2100)) throw badRequest("Year must be between 1870 and 2100.");
-        if (minRating != null && (minRating < 0 || minRating > 10)) throw badRequest("Minimum rating must be between 0 and 10.");
-        if (!ALLOWED_SORTS.contains(sortBy)) throw badRequest("Unsupported sort option.");
+        if (page < 1 || page > MAX_PAGE) throw badRequest("Page must be between 1 and 500");
+        if (year != null && (year < 1870 || year > 2100)) throw badRequest("Year must be between 1870 and 2100");
+        if (minRating != null && (minRating < 0 || minRating > 10)) throw badRequest("Minimum rating must be between 0 and 10");
+        if (!ALLOWED_SORTS.contains(sortBy)) throw badRequest("Unsupported sort option");
     }
 
     private Tmdb.@NonNull DiscoverPageResponse discoverMedia(Tmdb.MediaType mediaType, Integer genreId, Integer year, Double minRating, String sortBy, int page) {
@@ -223,6 +307,7 @@ public class TmdbService {
 
         Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> movieResponse = moviesFuture.join();
         Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> tvResponse = tvFuture.join();
+
         List<Tmdb.DiscoverMediaItemResponse> results = new ArrayList<>();
 
         addMovies(movieResponse, results);
@@ -236,7 +321,9 @@ public class TmdbService {
     }
 
     private Tmdb.@NonNull DiscoverPageResponse searchMedia(Tmdb.MediaType mediaType, String query, Integer genreId, Integer year, Double minRating, int page) {
-        if (genreId != null || minRating != null) throw badRequest("Genre and minimum rating filters cannot be combined " + "with text search.");
+        if (genreId != null || minRating != null) {
+            throw badRequest("Genre and minimum rating filters cannot be combined " + "with text search");
+        }
         if (mediaType == Tmdb.MediaType.ALL) return searchAllMedia(query, year, page);
 
         Map<String, Object> params = new HashMap<>();
@@ -276,6 +363,7 @@ public class TmdbService {
 
         Tmdb.TmdbPageResponse<Tmdb.TmdbMovie> movieResponse = moviesFuture.join();
         Tmdb.TmdbPageResponse<Tmdb.TmdbTvShow> tvResponse = tvFuture.join();
+
         List<Tmdb.DiscoverMediaItemResponse> results = new ArrayList<>();
 
         addMovies(movieResponse, results);
@@ -319,8 +407,7 @@ public class TmdbService {
         response.topRated().forEach(item -> ids.add(item.id()));
 
         Map<Long, UserMedia.MediaStateResponse> states = mediaService.getStates(ownerId, mediaType, ids);
-        return new Tmdb.MediaPageResponse(
-                response.featured() == null ? null : withUserState(response.featured(), states),
+        return new Tmdb.MediaPageResponse(response.featured() == null ? null : withUserState(response.featured(), states),
                 response.trending().stream().map(item -> withUserState(item, states)).toList(),
                 response.current().stream().map(item -> withUserState(item, states)).toList(),
                 response.upcoming().stream().map(item -> withUserState(item, states)).toList(),
@@ -331,13 +418,16 @@ public class TmdbService {
 
     private Tmdb.DiscoverPageResponse attachUserStates(Tmdb.DiscoverPageResponse response, UUID ownerId) {
         if (ownerId == null || response.results().isEmpty()) return response;
+
         Set<Integer> movieIds = response.results().stream()
                 .filter(item -> item.mediaType() == Tmdb.MediaType.MOVIE)
-                .map(Tmdb.DiscoverMediaItemResponse::id).collect(Collectors.toSet());
+                .map(Tmdb.DiscoverMediaItemResponse::id)
+                .collect(Collectors.toSet());
 
         Set<Integer> tvIds = response.results().stream()
                 .filter(item -> item.mediaType() == Tmdb.MediaType.TV)
-                .map(Tmdb.DiscoverMediaItemResponse::id).collect(Collectors.toSet());
+                .map(Tmdb.DiscoverMediaItemResponse::id)
+                .collect(Collectors.toSet());
 
         Map<Long, UserMedia.MediaStateResponse> movieStates = mediaService.getStates(ownerId, UserMedia.Type.MOVIE, movieIds);
         Map<Long, UserMedia.MediaStateResponse> tvStates = mediaService.getStates(ownerId, UserMedia.Type.TV, tvIds);
@@ -363,9 +453,9 @@ public class TmdbService {
     private Tmdb.@NonNull DiscoverMediaItemResponse withUserState(Tmdb.@NonNull DiscoverMediaItemResponse item, @NonNull Map<Long, UserMedia.MediaStateResponse> states) {
         return new Tmdb.DiscoverMediaItemResponse(
                 item.id(), item.title(), item.originalTitle(), item.originalLanguage(), item.posterPath(),
-                item.backdropPath(), item.overview(), item.releaseDate(), item.voteAverage(), item.voteCount(),
-                item.popularity(), item.adult(), item.video(), item.genreIds(), item.mediaType(),
-                states.getOrDefault((long) item.id(), UserMedia.MediaStateResponse.empty())
+                item.backdropPath(), item.overview(), item.releaseDate(), item.voteAverage(),
+                item.voteCount(), item.popularity(), item.adult(), item.video(), item.genreIds(),
+                item.mediaType(), states.getOrDefault((long) item.id(), UserMedia.MediaStateResponse.empty())
         );
     }
 
@@ -393,9 +483,10 @@ public class TmdbService {
     }
 
     private List<Tmdb.TmdbGenre> genres(String endpoint) {
-        Tmdb.TmdbGenresResponse response = client.get()
-                .uri(uriBuilder -> uriBuilder.path(endpoint).queryParam("language", LANGUAGE).build()).retrieve()
-                .body(Tmdb.TmdbGenresResponse.class);
+        Tmdb.TmdbGenresResponse response = client.get().uri(uriBuilder -> uriBuilder
+                        .path(endpoint)
+                        .queryParam("language", LANGUAGE)
+                        .build()).retrieve().body(Tmdb.TmdbGenresResponse.class);
         return response == null || response.genres() == null ? List.of() : response.genres();
     }
 
@@ -463,9 +554,10 @@ public class TmdbService {
     @Contract("_ -> new")
     private Tmdb.@NonNull DiscoverMediaItemResponse mapDiscoverTvShow(Tmdb.@NonNull TmdbTvShow show) {
         return new Tmdb.DiscoverMediaItemResponse(
-                show.id(), show.name(), show.originalName(), show.originalLanguage(), show.posterPath(),
-                show.backdropPath(), show.overview(), show.firstAirDate(), show.voteAverage(), show.voteCount(),
-                show.popularity(), null, null, show.genreIds(), Tmdb.MediaType.TV, null
+                show.id(), show.name(), show.originalName(), show.originalLanguage(),
+                show.posterPath(), show.backdropPath(), show.overview(), show.firstAirDate(),
+                show.voteAverage(), show.voteCount(), show.popularity(), null, null,
+                show.genreIds(), Tmdb.MediaType.TV, null
         );
     }
 

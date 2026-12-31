@@ -142,4 +142,120 @@ public class Tmdb {
             List<Integer> genreIds,
             List<String> originCountry
     ) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record MediaDetailsResponse(
+            int id,
+            MediaType mediaType,
+            String title,
+            String originalTitle,
+            String tagline,
+            String overview,
+            String posterPath,
+            String backdropPath,
+            String releaseDate,
+            Double voteAverage,
+            Integer voteCount,
+            Double popularity,
+            Integer runtime,
+            List<Integer> episodeRunTime,
+            Integer numberOfSeasons,
+            Integer numberOfEpisodes,
+            String status,
+            List<TmdbGenre> genres,
+            TmdbCredits credits,
+            List<TmdbVideo> videos,
+            UserMedia.MediaStateResponse userState
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbMovieDetails(
+            int id,
+            String title,
+            String originalTitle,
+            String tagline,
+            String overview,
+            String posterPath,
+            String backdropPath,
+            String releaseDate,
+            Double voteAverage,
+            Integer voteCount,
+            Double popularity,
+            Integer runtime,
+            String status,
+            List<TmdbGenre> genres,
+            TmdbCredits credits,
+            TmdbVideosResponse videos
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbTvDetails(
+            int id,
+            String name,
+            String originalName,
+            String tagline,
+            String overview,
+            String posterPath,
+            String backdropPath,
+            String firstAirDate,
+            Double voteAverage,
+            Integer voteCount,
+            Double popularity,
+            List<Integer> episodeRunTime,
+            Integer numberOfSeasons,
+            Integer numberOfEpisodes,
+            String status,
+            List<TmdbGenre> genres,
+            TmdbCredits credits,
+            TmdbVideosResponse videos,
+            TmdbPageResponse<TmdbTvShow> recommendations,
+            TmdbPageResponse<TmdbTvShow> similar
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbCredits(
+            List<TmdbCastMember> cast,
+            List<TmdbCrewMember> crew
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbCastMember(
+            int id,
+            String name,
+            String character,
+            String profilePath,
+            Integer order
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbCrewMember(
+            int id,
+            String name,
+            String job,
+            String department,
+            String profilePath
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbVideosResponse(
+            List<TmdbVideo> results
+    ) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+    public record TmdbVideo(
+            String id,
+            String key,
+            String name,
+            String site,
+            String type,
+            Boolean official,
+            String publishedAt
+    ) {}
 }
