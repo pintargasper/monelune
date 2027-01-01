@@ -56,7 +56,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of trending; track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <app-media-card [item]="item" />
+              <app-media-card [item]="item" [type]="mediaType" />
             </div>
           }
         </div>
@@ -81,7 +81,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of current.slice(0, 5); track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <app-media-card [item]="item" />
+              <app-media-card [item]="item" [type]="mediaType" />
             </div>
           }
         </div>
@@ -106,7 +106,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of upcoming.slice(0, 5); track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <app-media-card [item]="item" />
+              <app-media-card [item]="item" [type]="mediaType" />
             </div>
           }
         </div>
@@ -131,7 +131,7 @@
         <div class="row g-4 flex-nowrap overflow-hidden media-row">
           @for (item of topRated; track item.id) {
             <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <app-media-card [item]="item" />
+              <app-media-card [item]="item" [type]="mediaType" />
             </div>
           }
         </div>

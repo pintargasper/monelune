@@ -37,13 +37,14 @@ export class MediaCard implements OnChanges {
   readonly fallbackPosterUrl: string = 'images/no-poster.png';
 
   @Input({ required: true }) item!: IMediaItem;
+  @Input() type?: MediaType;
   @Output() userAction: EventEmitter<IMediaCardAction> = new EventEmitter<IMediaCardAction>();
 
   currentState: IMediaState | null = null;
   isUpdating: boolean = false;
 
   get mediaType(): MediaType {
-    return this.item.mediaType;
+    return this.type ?? (String(this.item.mediaType).toLowerCase() === 'tv' ? 'tv' : 'movie');
   }
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -1,228 +1,204 @@
 <main class="media-details-page">
-
   @if (loading) {
     <div class="details-loading">
       <div class="spinner-border" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
+        <span class="visually-hidden">Loading...</span></div>
       <p>Loading media details...</p>
     </div>
   } @else if (loadError) {
     <div class="container py-5">
-      <div class="details-error">
+      <div class="details-error" role="alert">
         <i class="bi bi-exclamation-circle"></i>
         <h2>Unable to load title</h2>
         <p>{{ loadError }}</p>
         <a routerLink="/discover" class="btn btn-primary">Back to Discover</a>
       </div>
     </div>
-  } @else if (details) {
+  } @else if (details; as media) {
     <section class="details-hero" [style.background-image]="heroBackground">
       <div class="details-hero-overlay"></div>
       <div class="container details-hero-container">
         <div class="details-hero-content">
-          <div class="details-breadcrumb">
-            <a routerLink="/discover"><i class="bi bi-arrow-left"></i> Discover</a>
-            <span>/</span>
-            <span>{{ isTv ? 'TV Shows' : 'Movies' }}</span>
-          </div>
-          <span class="details-eyebrow">
-            <i class="bi bi-stars"></i>
-            {{ isTv ? 'TV SERIES' : 'MOVIE' }}
-          </span>
-          <h1 class="details-title">
-            {{ details.title }}
-          </h1>
-          @if (details.originalTitle && details.originalTitle !== details.title) {
-            <p class="details-original-title">{{ details.originalTitle }}</p>
+          <h1 class="details-title">{{ media.title }}</h1>
+          @if (media.originalTitle && media.originalTitle !== media.title) {
+            <p class="details-original-title">{{ media.originalTitle }}</p>
           }
-
-          @if (details.tagline) {
-            <p class="details-tagline">{{ details.tagline }}</p>
+          @if (media.tagline) {
+            <p class="details-tagline">{{ media.tagline }}</p>
           }
           <div class="media-header-meta">
-            @if (releaseYear) {
-              <span class="meta-item"><i class="bi bi-calendar3"></i> {{ releaseYear }}</span>
+            @if (airYears) {
+              <span class="meta-item" [attr.title]="isTv ? 'Airing years' : 'Release year'">
+                <i class="bi bi-calendar3"></i>{{ airYears }}</span>
             }
-
-            @if (isTv) {
-              @if (details.numberOfSeasons != null) {
-                <span class="meta-item">
-                  <i class="bi bi-collection-play"></i>
-                  {{ details.numberOfSeasons }}
-                  {{ details.numberOfSeasons === 1 ? 'Season' : 'Seasons' }}
-                </span>
-              }
-
-              @if (details.numberOfEpisodes != null) {
-                <span class="meta-item">
-                  <i class="bi bi-play-circle"></i>
-                  {{ details.numberOfEpisodes }}
-                  {{ details.numberOfEpisodes === 1 ? 'Episode' : 'Episodes' }}
-                </span>
-              }
-
-              @if (runtimeDisplay) {
-                <span class="meta-item"><i class="bi bi-clock"></i> {{ runtimeDisplay }}</span>
-              }
-            } @else {
-              @if (runtimeDisplay) {
-                <span class="meta-item"><i class="bi bi-clock"></i> {{ runtimeDisplay }} </span>
-              }
+            @if (runtimeDisplay) {
+              <span class="meta-item"><i class="bi bi-clock"></i>{{ runtimeDisplay }}</span>
             }
-
-            @if (details.voteAverage != null && details.voteAverage > 0) {
-              <span class="meta-item meta-rating"><i class="bi bi-star-fill"></i> {{ details.voteAverage | number:'1.1-1' }}/10</span>
+            @if (media.status) {
+              <span class="meta-item"><i class="bi bi-info-circle"></i>{{ media.status }}</span>
+            }
+            @if (isTv && media.numberOfSeasons != null) {
+              <span class="meta-item"><i class="bi bi-collection-play"></i>{{ media.numberOfSeasons }} seasons</span>
+            }
+            @if (isTv && media.numberOfEpisodes != null) {
+              <span class="meta-item"><i class="bi bi-play-circle"></i>{{ media.numberOfEpisodes }} episodes</span>
+            }
+            @if (media.voteAverage != null && media.voteAverage > 0) {
+              <span class="meta-item meta-rating"><i class="bi bi-star-fill"></i>{{ media.voteAverage | number:'1.1-1' }}/10</span>
             }
           </div>
-
-          @if (genres.length > 0) {
+          @if (media.voteCount != null || media.popularity != null) {
+            <div class="media-header-meta title-stats">
+              @if (media.voteCount != null) { <span class="meta-item"><i class="bi bi-bar-chart"></i>{{ media.voteCount | number }} votes</span> }
+              @if (media.popularity != null) { <span class="meta-item"><i class="bi bi-graph-up"></i>Popularity {{ media.popularity | number:'1.0-1' }}</span> }
+            </div>
+          }
+          @if (media.genres.length) {
             <div class="details-genres">
-              @for (genre of genres; track genre) {
-                <span class="genre-tag">{{ genre }}</span>
+              @for (genre of media.genres; track genre.id) {
+                <a class="genre-tag" routerLink="/discover" queryParamsHandling="replace" [queryParams]="{ type: mediaType, genreId: genre.id, query: null }">{{ genre.name }}</a>
               }
             </div>
           }
-
-          @if (details.overview) {
-            <p class="details-overview">{{ details.overview }}</p>
+          @if (media.overview) {
+            <p class="details-overview">{{ media.overview }}</p>
           }
-
           <div class="details-control-row">
             <div class="details-actions">
-              <button type="button" class="btn" [class.btn-primary]="userState.inLibrary" [class.btn-outline-light]="!userState.inLibrary" (click)="toggleLibrary()">
-                <i class="bi" [class.bi-bookmark-check-fill]="userState.inLibrary" [class.bi-bookmark-plus]="!userState.inLibrary"></i>
+              <button type="button" class="btn"
+                [class.btn-primary]="userState.inLibrary"
+                [class.btn-outline-light]="!userState.inLibrary"
+                [attr.aria-pressed]="userState.inLibrary" (click)="toggleLibrary()">
+                <i [class]="userState.inLibrary ? 'bi bi-collection-fill' : 'bi bi-collection'"></i>
                 {{ userState.inLibrary ? 'In Library' : 'Add to Library' }}
               </button>
-
-              <button type="button" class="btn" [class.btn-success]="userState.watched" [class.btn-outline-light]="!userState.watched" (click)="toggleWatched()">
-                <i class="bi" [class.bi-eye-fill]="userState.watched" [class.bi-eye]="!userState.watched"></i>
+              <button type="button" class="btn"
+                [class.btn-primary]="userState.watched"
+                [class.btn-outline-light]="!userState.watched"
+                [attr.aria-pressed]="userState.watched" (click)="toggleWatched()">
+                <i [class]="userState.watched ? 'bi bi-eye-fill' : 'bi bi-eye'"></i>
                 {{ userState.watched ? 'Watched' : 'Mark as Watched' }}
               </button>
-
               @if (trailer) {
-                <button type="button" class="btn btn-outline-light" (click)="openTrailer()">
-                  <i class="bi bi-play-fill"></i>
-                  Watch Trailer
+                <button type="button" class="btn btn-outline-light" (click)="openVideo(trailer, videoDialog)">
+                  <i class="bi bi-play-circle"></i> Trailer
                 </button>
               }
             </div>
-            <div class="user-rating">
-              <span class="rating-label">YOUR RATING</span>
-              <div class="rating-stars">
-                @for (star of [1, 2, 3, 4, 5]; track star) {
-                  <div class="rating-star">
-                    <i class="bi bi-star-fill star-base"></i>
-                    <span class="star-fill" [style.width.%]="userState.rating !== null ? (userState.rating >= star * 2 ? 100 : userState.rating >= star * 2 - 1 ? 50 : 0) : 0">
-                      <i class="bi bi-star-fill"></i>
-                    </span>
-                    <button type="button" class="star-hit star-hit-left" [attr.aria-label]="'Rate ' + ((star * 2) - 1) + ' out of 10'" (click)="rateMedia((star * 2) - 1)"></button>
-                    <button type="button" class="star-hit star-hit-right" [attr.aria-label]="'Rate ' + (star * 2) + ' out of 10'" (click)="rateMedia(star * 2)"></button>
-                  </div>
-                }
-
-                @if (userState.rating !== null) {
-                  <button
-                    type="button"
-                    class="clear-rating"
-                    title="Remove rating"
-                    aria-label="Remove rating"
-                    (click)="clearRating()"
-                  >
-                    <i class="bi bi-x-lg"></i>
-                  </button>
-                }
-              </div>
-
-              <span class="rating-value">{{ ratingDisplay }}</span>
-            </div>
+            <app-star-rating [value]="userState.rating" (ratingChange)="$event === null ? clearRating() : rateMedia($event)" />
           </div>
-
           @if (actionError) {
-            <div class="action-error" role="alert">
-              <i class="bi bi-exclamation-circle"></i>
-              {{ actionError }}
-            </div>
+            <div class="action-error" role="alert"><i class="bi bi-exclamation-circle"></i>{{ actionError }}</div>
           }
         </div>
       </div>
     </section>
-
-    <div class="container details-content">
-      @if (details.overview) {
-        <section class="details-section overview-section">
-          <div class="section-heading">
-            <span class="section-eyebrow">THE STORY</span>
-            <h2 class="section-title">Overview</h2>
+    <dialog #videoDialog class="trailer-dialog" aria-label="Video player" (close)="playingVideo = null"
+      (click)="$event.target === videoDialog && videoDialog.close()">
+      @if (playingVideo; as video) {
+        <div class="dialog-content">
+          <div class="dialog-header">
+            <h2>{{ video.name }}</h2>
+            <button type="button" class="btn btn-outline-light" aria-label="Close video" (click)="videoDialog.close()">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
-          <p class="overview-text">{{ details.overview }}</p>
-        </section>
+          @if (video.site === 'YouTube' || video.site === 'Vimeo') {
+            <app-video-player [videoKey]="video.key" [site]="video.site" [title]="video.name" [autoplay]="true" (unavailable)="openVideoSource(videoDialog)" />
+          }
+        </div>
       }
-
-      @if (crew.length > 0) {
+    </dialog>
+    <div class="container details-body">
+      @if (externalVideoLink) {
+        <p role="status">Video unavailable. <a class="youtube-link" [href]="externalVideoLink" target="_blank" rel="noopener noreferrer">Open original video <i class="bi bi-box-arrow-up-right"></i></a></p>
+      }
+      @if (cast.length) {
         <section class="details-section">
-          <div class="section-heading">
-            <span class="section-eyebrow">BEHIND THE PRODUCTION</span>
-            <h2 class="section-title">Crew</h2>
+          <div class="people-header">
+            <div><span class="section-eyebrow">THE CAST</span><h2 class="section-title">Cast</h2></div>
+            <div class="slider-controls" [hidden]="!castOverflows">
+              <button type="button" aria-label="Scroll cast left" (click)="castTrack.scrollBy({ left: -480, behavior: 'smooth' })"><i class="bi bi-chevron-left"></i></button>
+              <button type="button" aria-label="Scroll cast right" (click)="castTrack.scrollBy({ left: 480, behavior: 'smooth' })"><i class="bi bi-chevron-right"></i></button>
+            </div>
           </div>
-
-          <div class="people-row">
-            @for (person of crew; track person.id + person.job) {
+          <div class="people-slider" #castTrack trackOverflow (overflowChange)="castOverflows = $event" tabindex="0" aria-label="Cast">
+            @for (person of cast; track $index) {
               <article class="person-card">
-                <div class="person-image-wrapper">
-                  <img [src]="getPersonImage(person.profile_path)" [alt]="person.name" class="person-image" loading="lazy" (error)="onPersonImageError($event)"/>
-                </div>
-                <div class="person-info">
-                  <h3 class="person-name">{{ person.name }}</h3>
-                  <p class="person-role">{{ person.job }}</p>
-                </div>
+                @if (person.profile_path) {
+                  <div class="person-portrait">
+                    <img [src]="tmdbService.getImageUrl(person.profile_path, 'w185')" alt="" loading="lazy" (error)="hidePersonImage($event)" />
+                  </div>
+                }
+                <div><h3>{{ person.name }}</h3><p>{{ person.character }}</p></div>
               </article>
             }
           </div>
         </section>
       }
 
-      @if (cast.length > 0) {
+      @if (crew.length) {
         <section class="details-section">
-          <div class="section-heading">
-            <span class="section-eyebrow">THE PEOPLE</span>
-            <h2 class="section-title">Cast</h2>
+          <div class="people-header">
+            <div>
+              <span class="section-eyebrow">BEHIND THE SCENES</span>
+              <h2 class="section-title">Crew</h2>
+            </div>
+              <div class="slider-controls" [hidden]="!crewOverflows">
+              <button type="button" aria-label="Scroll crew left" (click)="crewTrack.scrollBy({ left: -480, behavior: 'smooth' })"><i class="bi bi-chevron-left"></i></button>
+              <button type="button" aria-label="Scroll crew right" (click)="crewTrack.scrollBy({ left: 480, behavior: 'smooth' })"><i class="bi bi-chevron-right"></i></button>
+            </div>
           </div>
+          <div class="people-slider" #crewTrack trackOverflow (overflowChange)="crewOverflows = $event" tabindex="0" aria-label="Crew">
+            @for (group of crewGroups; track group.department) {
+              <div class="crew-group">
+                <h3 class="department-title">{{ group.department }}</h3>
+                <div class="department-members">
+                  @for (person of group.members; track $index) {
+                    <article class="person-card">
+                      @if (person.profile_path) {
+                        <div class="person-portrait">
+                          <img [src]="tmdbService.getImageUrl(person.profile_path, 'w185')" alt="" loading="lazy" (error)="hidePersonImage($event)" />
+                        </div>
+                      }
+                      <div>
+                        <h4>{{ person.name }}</h4>
+                        <p>{{ person.job }}</p>
+                      </div>
+                    </article>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
 
-          <div class="people-row">
-            @for (person of cast; track person.id) {
-              <article class="person-card">
-                <div class="person-image-wrapper">
-                  <img [src]="getPersonImage(person.profile_path)" [alt]="person.name" class="person-image" loading="lazy" (error)="onPersonImageError($event)"/>
-                </div>
-                <div class="person-info">
-                  <h3 class="person-name">{{ person.name }}</h3>
-                  <p class="person-role">{{ person.character || 'Unknown role' }}</p>
-                </div>
-              </article>
+      @if (videos.length) {
+        <section class="details-section">
+          <span class="section-eyebrow">WATCH MORE</span>
+          <h2 class="section-title">Videos</h2>
+          <div class="video-list">
+            @for (video of videos; track video.id) {
+              <button type="button" class="video-item" (click)="openVideo(video, videoDialog)">
+                <i class="bi bi-play-circle"></i>
+                <span>
+                  {{ video.name }}
+                  <small>
+                    {{ video.type }}
+                    @if (video.published_at) {
+                      · {{ video.published_at | date:'mediumDate' }}
+                    }
+                  </small>
+                  @if (video.official) {
+                    <span class="official-badge"><i class="bi bi-patch-check-fill"></i> Official</span>
+                  }
+                </span>
+              </button>
             }
           </div>
         </section>
       }
     </div>
-
-    @if (trailerOpen && trailerUrl) {
-      <div class="trailer-modal" role="dialog" aria-modal="true" aria-label="Trailer" (click)="closeTrailer()">
-        <div class="trailer-modal-content" (click)="$event.stopPropagation()">
-          <button type="button" class="trailer-close" aria-label="Close trailer" (click)="closeTrailer()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-          <div class="trailer-frame-wrapper">
-            <iframe
-              [src]="trailerUrl"
-              title="Movie trailer"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allowfullscreen
-            ></iframe>
-          </div>
-        </div>
-      </div>
-    }
   }
 </main>

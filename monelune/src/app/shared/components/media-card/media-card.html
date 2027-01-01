@@ -1,5 +1,5 @@
 <article
-  class="media-card" [routerLink]="mediaType === 'movie' ? ['/discover', 'movie', item.id]: ['/discover', 'tv', item.id]" tabindex="0" [attr.aria-label]="'View details for ' + item.title"
+  class="media-card" [routerLink]="['/discover', mediaType, item.id]" tabindex="0" [attr.aria-label]="'View details for ' + item.title"
 >
   <div class="media-poster">
     <img [src]="posterUrl" [alt]="item.title + ' poster'" loading="lazy" (error)="onPosterError($event)"/>

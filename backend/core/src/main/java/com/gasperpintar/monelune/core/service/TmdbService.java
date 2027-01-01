@@ -210,7 +210,7 @@ public class TmdbService {
         Map<Long, UserMedia.MediaStateResponse> states = mediaService.getStates(ownerId, UserMedia.Type.MOVIE, relatedIds);
         return new Tmdb.MediaDetailsResponse(
                 movie.id(), Tmdb.MediaType.MOVIE, movie.title(), movie.originalTitle(), movie.tagline(),
-                movie.overview(), movie.posterPath(), movie.backdropPath(), movie.releaseDate(), movie.voteAverage(),
+                movie.overview(), movie.posterPath(), movie.backdropPath(), movie.releaseDate(), null, movie.voteAverage(),
                 movie.voteCount(), movie.popularity(), movie.runtime(), null, null, null,
                 movie.status(), safeGenres(movie.genres()), safeCredits(movie.credits()), safeVideos(movie.videos()),
                 states.getOrDefault((long) movie.id(), UserMedia.MediaStateResponse.empty())
@@ -224,7 +224,7 @@ public class TmdbService {
         Map<Long, UserMedia.MediaStateResponse> states = mediaService.getStates(ownerId, UserMedia.Type.TV, relatedIds);
         return new Tmdb.MediaDetailsResponse(
                 show.id(), Tmdb.MediaType.TV, show.name(), show.originalName(), show.tagline(), show.overview(),
-                show.posterPath(), show.backdropPath(), show.firstAirDate(), show.voteAverage(), show.voteCount(),
+                show.posterPath(), show.backdropPath(), show.firstAirDate(), show.lastAirDate(), show.voteAverage(), show.voteCount(),
                 show.popularity(), null, show.episodeRunTime(), show.numberOfSeasons(), show.numberOfEpisodes(),
                 show.status(), safeGenres(show.genres()), safeCredits(show.credits()), safeVideos(show.videos()),
                 states.getOrDefault((long) show.id(), UserMedia.MediaStateResponse.empty())
@@ -244,7 +244,7 @@ public class TmdbService {
 
     private List<Tmdb.TmdbVideo> safeVideos(Tmdb.TmdbVideosResponse videos) {
         if (videos == null || videos.results() == null) return List.of();
-        return videos.results().stream().filter(video -> video.key() != null && !video.key().isBlank()).limit(10).toList();
+        return videos.results().stream().filter(video -> video != null && video.key() != null && !video.key().isBlank()).toList();
     }
 
     private Tmdb.@NonNull DiscoverMediaItemResponse fetchLibraryItem(@NonNull Media media) {

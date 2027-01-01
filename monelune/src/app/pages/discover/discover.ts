@@ -1,9 +1,8 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, NavigationStart, Params, Router } from '@angular/router';
-import { Subject, Subscription, debounceTime, distinctUntilChanged, filter, finalize, Observable, } from 'rxjs';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { Subject, Subscription, finalize, Observable, timer, switchMap, map, takeUntil } from 'rxjs';
 import { TmdbService } from '../../core/services/tmdb.service';
 import { IDiscoverMediaItem, IDiscoverPageResponse, IDiscoverParams, } from '../../core/models/media.models';
-import { DiscoverNavigationStateService, IDiscoverNavigationSnapshot, } from '../../core/services/navigation-state.service';
 import { MediaGrid } from './components/media-grid/media-grid';
 import { Filters } from './components/filters/filters';
 import { Header } from './components/header/header';
@@ -31,15 +30,13 @@ export class Discover implements OnInit, OnDestroy {
   private readonly router: Router = inject(Router);
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
   private readonly searchSubject: Subject<string> = new Subject<string>();
-  private readonly navigationState: DiscoverNavigationStateService = inject(DiscoverNavigationStateService);
+  private readonly cancelSearch: Subject<void> = new Subject<void>();
 
   private readonly allowedSorts: string[] = [
     'popularity.desc', 'popularity.asc', 'vote_average.desc',
     'vote_average.asc', 'release_date.desc', 'release_date.asc', 'title.asc',
   ];
 
-  private navigationSubscription?: Subscription;
-  private restoreSnapshot: IDiscoverNavigationSnapshot | null = null;
   private routeSubscription?: Subscription;
   private searchSubscription?: Subscription;
   private requestSubscription?: Subscription;
@@ -54,7 +51,6 @@ export class Discover implements OnInit, OnDestroy {
     minRating: null,
     sortBy: 'popularity.desc',
   };
-
   results: IDiscoverMediaItem[] = [];
 
   page: number = 1;
@@ -65,8 +61,6 @@ export class Discover implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeSearch();
-    this.restoreSnapshot = this.navigationState.consume();
-    this.initializeNavigationTracking();
     this.initializeQueryParams();
   }
 
@@ -74,44 +68,13 @@ export class Discover implements OnInit, OnDestroy {
     this.routeSubscription?.unsubscribe();
     this.searchSubscription?.unsubscribe();
     this.requestSubscription?.unsubscribe();
-    this.navigationSubscription?.unsubscribe();
     this.searchSubject.complete();
-  }
-
-  private initializeNavigationTracking(): void {
-    this.navigationSubscription = this.router.events.pipe(filter((event: any): event is NavigationStart => event instanceof NavigationStart))
-      .subscribe((event: NavigationStart): void => {
-        const isMediaDetailsRoute: boolean = /^\/discover\/(movie|tv)\/\d+/.test(event.url);
-        if (isMediaDetailsRoute) {
-          this.navigationState.save({
-            type: this.type,
-            results: [...this.results],
-            page: this.page,
-            totalPages: this.totalPages,
-            totalResults: this.totalResults,
-            scrollY: window.scrollY,
-          });
-          return;
-        }
-        this.navigationState.clear();
-      });
-  }
-
-  private restoreDiscoverPosition(scrollY: number): void {
-    this.cdr.detectChanges();
-    requestAnimationFrame((): void => {
-      requestAnimationFrame((): void => {
-        window.scrollTo({
-          top: scrollY,
-          left: 0,
-          behavior: 'instant',
-        });
-      });
-    });
+    this.cancelSearch.complete();
   }
 
   private initializeQueryParams(): void {
     this.routeSubscription = this.route.queryParams.subscribe((params: Params): void => {
+      this.cancelSearch.next();
       this.type = this.parseType(params['type']);
       this.query = this.parseQuery(params['query']);
       this.filters = {
@@ -120,19 +83,6 @@ export class Discover implements OnInit, OnDestroy {
         minRating: this.parseRating(params['minRating']),
         sortBy: this.parseSort(params['sortBy'] ?? params['sort']),
       };
-
-      if (this.restoreSnapshot) {
-        const snapshot: IDiscoverNavigationSnapshot = this.restoreSnapshot;
-        this.restoreSnapshot = null;
-        this.results = snapshot.results;
-        this.page = snapshot.page;
-        this.totalPages = snapshot.totalPages;
-        this.totalResults = snapshot.totalResults;
-        this.loading = false;
-        this.error = false;
-        this.restoreDiscoverPosition(snapshot.scrollY);
-        return;
-      }
       this.loadDiscover();
     });
   }
@@ -174,8 +124,11 @@ export class Discover implements OnInit, OnDestroy {
   }
 
   private initializeSearch(): void {
-    this.searchSubscription = this.searchSubject.pipe(debounceTime(400), distinctUntilChanged())
-      .subscribe((query: string): void => {
+    this.searchSubscription = this.searchSubject.pipe(
+      switchMap((query: string): Observable<any> =>
+        timer(400).pipe(takeUntil(this.cancelSearch), map((): string => query))
+      )
+    ).subscribe((query: string): void => {
         this.query = query.trim();
         this.updateUrl();
       });

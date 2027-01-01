@@ -1,9 +1,9 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
-import { MediaStatusService } from '../../core/services/media-status.service';
 import { HomePageResponse, IMediaItem } from '../../core/models/media.models';
 import { MediaCard } from '../../shared/components/media-card/media-card';
+import { PageScrollService } from '../../core/services/page-scroll.service';
 
 interface ILibraryStats {
   movies: number;
@@ -20,9 +20,10 @@ interface ILibraryStats {
   styleUrl: './landing.scss',
 })
 export class Landing implements OnInit {
-  readonly tmdbService: TmdbService = inject(TmdbService);
-  readonly mediaStatusService: MediaStatusService = inject(MediaStatusService);
+
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+  private readonly pageScroll: PageScrollService = inject(PageScrollService);
+  readonly tmdbService: TmdbService = inject(TmdbService);
 
   trendingMovies: IMediaItem[] = [];
   trendingTvShows: IMediaItem[] = [];
@@ -68,6 +69,7 @@ export class Landing implements OnInit {
         this.moviesLoading = false;
         this.tvShowsLoading = false;
         this.cdr.markForCheck();
+        this.pageScroll.markPageReady('/');
       },
       error: (_: unknown): void => {
         this.trendingMovies = [];
@@ -75,6 +77,7 @@ export class Landing implements OnInit {
         this.moviesLoading = false;
         this.tvShowsLoading = false;
         this.cdr.markForCheck();
+        this.pageScroll.markPageReady('/');
       },
     });
   }

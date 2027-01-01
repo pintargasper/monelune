@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { IUserResponse } from '../../models/auth.models';
+import { PageScrollService } from '../../services/page-scroll.service';
 
 @Component({
   selector: 'app-navbar',
@@ -15,6 +16,7 @@ import { IUserResponse } from '../../models/auth.models';
 export class Navbar {
 
   private readonly authService: AuthService = inject(AuthService);
+  private readonly pageScroll: PageScrollService = inject(PageScrollService);
   readonly currentUser$: Observable<IUserResponse | null> = this.authService.currentUser$;
 
   isMenuOpen: boolean = false;
@@ -25,5 +27,11 @@ export class Navbar {
 
   closeMenu(): void {
     this.isMenuOpen = false;
+  }
+
+  navigateFromMenu(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    this.closeMenu();
+    this.pageScroll.requestNavigationTop();
   }
 }

@@ -12,6 +12,7 @@ export interface IMediaDetails {
   posterPath: string | null;
   backdropPath: string | null;
   releaseDate: string | null;
+  lastAirDate?: string | null;
   voteAverage: number | null;
   voteCount: number | null;
   popularity: number | null;

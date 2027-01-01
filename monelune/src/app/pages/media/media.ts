@@ -6,6 +6,7 @@ import { MediaDisplayStatus, MediaStatusService } from '../../core/services/medi
 import { MEDIA_CONFIG, IMediaConfig } from './media.config';
 import { IMediaItem, IMediaData, MediaType } from '../../core/models/media.models';
 import { MediaCard } from '../../shared/components/media-card/media-card';
+import { PageScrollService } from '../../core/services/page-scroll.service';
 
 @Component({
   selector: 'app-media',
@@ -16,10 +17,11 @@ import { MediaCard } from '../../shared/components/media-card/media-card';
 })
 export class Media implements OnInit {
 
-  readonly tmdbService: TmdbService = inject(TmdbService);
-  readonly mediaStatusService: MediaStatusService = inject(MediaStatusService);
   private readonly route: ActivatedRoute = inject(ActivatedRoute);
   private readonly cdr: ChangeDetectorRef = inject(ChangeDetectorRef);
+  private readonly pageScroll: PageScrollService = inject(PageScrollService);
+  readonly tmdbService: TmdbService = inject(TmdbService);
+  readonly mediaStatusService: MediaStatusService = inject(MediaStatusService);
 
   mediaType: MediaType = 'movie';
   config: IMediaConfig = MEDIA_CONFIG.movie;
@@ -43,6 +45,7 @@ export class Media implements OnInit {
   }
 
   private loadMedia(): void {
+    const path: string = this.mediaType === 'tv' ? '/tv-shows' : '/movies';
     this.loading = true;
     this.featured = null;
     this.featuredBackdrop = '';
@@ -62,10 +65,12 @@ export class Media implements OnInit {
         this.setFeaturedBackdrop();
         this.loading = false;
         this.cdr.markForCheck();
+        this.pageScroll.markPageReady(path);
       },
       error: (_: unknown): void => {
         this.loading = false;
         this.cdr.markForCheck();
+        this.pageScroll.markPageReady(path);
       },
     });
   }

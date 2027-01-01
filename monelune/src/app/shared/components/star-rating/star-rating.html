@@ -1,0 +1,26 @@
+<div class="rating">
+  <span class="label">YOUR RATING</span>
+  <div class="stars">
+    @for (star of stars; track star) {
+      <span class="star">
+        <i class="bi bi-star-fill base" aria-hidden="true"></i>
+        <span class="fill" [style.width.%]="fill(star)" aria-hidden="true"><i class="bi bi-star-fill"></i></span>
+        @for (half of [1, 2]; track half) {
+          <button
+            type="button" class="hit"
+            [class.right]="half === 2"
+            [attr.aria-label]="'Rate ' + ((star - 1) * 2 + half) + ' out of 10'"
+            [attr.aria-pressed]="value() === (star - 1) * 2 + half"
+            (click)="ratingChange.emit((star - 1) * 2 + half)">
+          </button>
+        }
+      </span>
+    }
+  </div>
+  <span class="value">{{ value() === null ? '' : value() + '/10' }}</span>
+  @if (value() !== null) {
+    <button type="button" class="clear" aria-label="Remove rating" title="Remove rating" (click)="ratingChange.emit(null)">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  }
+</div>
