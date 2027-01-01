@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_CONFIG, IMediaEndpoints } from '../config/IApiConfig';
 import { IDiscoverPageResponse, HomePageResponse, IDiscoverParams, IMediaData, MediaType, } from '../models/media.models';
+import { IMediaDetails } from '../models/media-details.model';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,10 @@ export class TmdbService {
 
   getMediaPage(type: MediaType): Observable<IMediaData> {
     return this.http.get<IMediaData>(`${this.coreUrl}${this.mediaEndpoints[type]}`);
+  }
+
+  getMediaDetails(type: MediaType, id: number): Observable<IMediaDetails> {
+    return this.http.get<IMediaDetails>(`${this.coreUrl}${this.mediaEndpoints[type]}/${id}`);
   }
 
   getDiscoverPage(params: IDiscoverParams): Observable<IDiscoverPageResponse> {

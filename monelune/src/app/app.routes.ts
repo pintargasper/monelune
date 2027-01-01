@@ -10,22 +10,23 @@ import { authGuard } from './core/guards/auth.guard';
 import { Settings } from './pages/settings/settings';
 import { NotFound } from './pages/not-found/not-found';
 import { Library } from './pages/library/library';
+import { MediaDetails } from './pages/media-details/media-details';
 
 export const routes: Routes = [
   {
     path: '',
     component: Landing,
-    pathMatch: 'full',
+    pathMatch: 'full'
   },
   {
     path: 'login',
     component: SignIn,
-    canActivate: [guestGuard],
+    canActivate: [guestGuard]
   },
   {
     path: 'register',
     component: Register,
-    canActivate: [guestGuard],
+    canActivate: [guestGuard]
   },
   {
     path: '',
@@ -33,33 +34,41 @@ export const routes: Routes = [
     children: [
       {
         path: 'discover',
-        component: Discover,
+        component: Discover
+      },
+      {
+        path: 'discover/movie/:id',
+        component: MediaDetails
+      },
+      {
+        path: 'discover/tv/:id',
+        component: MediaDetails
       },
       {
         path: 'movies',
         component: Media,
         data: {
-          mediaType: 'movie',
-        },
+          mediaType: 'movie'
+        }
       },
       {
         path: 'tv-shows',
         component: Media,
         data: {
-          mediaType: 'tv',
-        },
+          mediaType: 'tv'
+        }
       },
       {
         path: 'settings',
         component: Settings,
-        canActivate: [authGuard],
+        canActivate: [authGuard]
       },
       {
         path: 'library',
         component: Library,
-        canActivate: [authGuard],
+        canActivate: [authGuard]
       }
-    ],
+    ]
   },
   {
     path: 'not-found',
@@ -67,6 +76,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: '/not-found',
-  },
+    redirectTo: '/not-found'
+  }
 ];

@@ -8,6 +8,7 @@ import { MediaStatusService, MediaDisplayStatus, } from '../../../core/services/
 import { MediaService } from '../../../core/services/media-service';
 import { IMediaItem, IMediaState, MediaType } from '../../../core/models/media.models';
 import { IUserResponse } from '../../../core/models/auth.models';
+import { RouterLink } from '@angular/router';
 
 export type MediaCardActionType = 'library' | 'watchlist' | 'watched';
 
@@ -20,7 +21,7 @@ interface IMediaCardAction {
 @Component({
   selector: 'app-media-card',
   standalone: true,
-  imports: [DecimalPipe, AsyncPipe],
+  imports: [DecimalPipe, AsyncPipe, RouterLink],
   templateUrl: './media-card.html',
   styleUrl: './media-card.scss',
 })
@@ -99,12 +100,10 @@ export class MediaCard implements OnChanges {
     this.isUpdating = true;
     this.cdr.detectChanges();
 
-    this.mediaService.updateState(this.mediaType, this.item.id, updatedState).pipe(
-      takeUntilDestroyed(this.destroyRef), finalize((): void => {
-        this.isUpdating = false;
-        this.cdr.detectChanges();
-      }),
-    ).subscribe({
+    this.mediaService.updateState(this.mediaType, this.item.id, updatedState).pipe(takeUntilDestroyed(this.destroyRef), finalize((): void => {
+      this.isUpdating = false;
+      this.cdr.detectChanges();
+    })).subscribe({
       next: (state: IMediaState): void => {
         this.setState(state);
         this.userAction.emit({

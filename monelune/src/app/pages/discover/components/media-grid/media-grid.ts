@@ -33,7 +33,6 @@ export class MediaGrid implements AfterViewInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes['results']) return;
-
     this.mediaItems = this.results.map((item: IDiscoverMediaItem): IMediaItem => {
       const key: string = `${item.mediaType}-${item.id}`;
       const cachedItem: IMediaItem | undefined = this.mediaItemCache.get(key);
@@ -43,16 +42,15 @@ export class MediaGrid implements AfterViewInit, OnChanges, OnDestroy {
         Object.assign(cachedItem, item, {
           availabilityStatus: null,
         });
-
         if (currentUserState !== undefined) cachedItem.userState = currentUserState;
         return cachedItem;
       }
 
       const mediaItem: IMediaItem = {
         ...item,
-        availabilityStatus: null,
+        mediaType: String(item.mediaType).toLowerCase() as 'movie' | 'tv',
+        availabilityStatus: null
       };
-
       this.mediaItemCache.set(key, mediaItem);
       return mediaItem;
     });
@@ -66,8 +64,8 @@ export class MediaGrid implements AfterViewInit, OnChanges, OnDestroy {
       {
         root: null,
         rootMargin: '400px',
-        threshold: 0,
-      },
+        threshold: 0
+      }
     );
     this.observer.observe(this.scrollTrigger.nativeElement);
   }
