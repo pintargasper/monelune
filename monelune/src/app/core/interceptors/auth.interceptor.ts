@@ -21,8 +21,8 @@ export const authInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>
       const accessToken: string | null = authService.getAccessToken();
       const authenticatedRequest: HttpRequest<unknown> = accessToken ? request.clone({
         setHeaders: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+          Authorization: `Bearer ${accessToken}`
+        }
       }) : request;
 
       return next(authenticatedRequest).pipe(catchError((error: unknown): Observable<HttpEvent<unknown>> => {
@@ -30,8 +30,8 @@ export const authInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>
         return authService.refresh().pipe(switchMap((response: IAuthResponse): Observable<HttpEvent<unknown>> => {
           const retryRequest: HttpRequest<unknown> = request.clone({
             setHeaders: {
-              Authorization: `${response.tokenType} ${response.accessToken}`,
-            },
+              Authorization: `${response.tokenType} ${response.accessToken}`
+            }
           });
           return next(retryRequest);
         }),
@@ -40,14 +40,14 @@ export const authInterceptor: HttpInterceptorFn = (request: HttpRequest<unknown>
             if (router.url !== '/login') {
               void router.navigate(['/login'], {
                 queryParams: {
-                  returnUrl: router.url,
-                },
+                  returnUrl: router.url
+                }
               });
             }
             return throwError((): any => refreshError);
           }));
-        }),
+        })
       );
-    }),
+    })
   );
 };
