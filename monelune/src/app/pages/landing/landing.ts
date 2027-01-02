@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
-import { HomePageResponse, IMediaItem } from '../../core/models/media.models';
+import { HomePageResponse, IMediaItem, MediaType } from '../../core/models/media.models';
 import { MediaCard } from '../../shared/components/media-card/media-card';
 import { PageScrollService } from '../../core/services/page-scroll.service';
 
@@ -10,6 +10,14 @@ interface ILibraryStats {
   tvShows: number;
   watched: number;
   progress: string;
+}
+
+interface ISections {
+  type: MediaType | undefined;
+  title: string;
+  eyebrow: string;
+  description: string;
+  link: string;
 }
 
 @Component({
@@ -25,6 +33,11 @@ export class Landing implements OnInit {
   private readonly pageScroll: PageScrollService = inject(PageScrollService);
   readonly tmdbService: TmdbService = inject(TmdbService);
 
+  readonly trendingSections: ISections[] = [
+    { type: 'movie', title: 'Movies', eyebrow: "WHAT'S POPULAR", description: "Discover movies everyone's talking about", link: '/movies' },
+    { type: 'tv', title: 'TV Shows', eyebrow: 'WORTH THE WATCH', description: 'Stories that keep you coming back for more', link: '/tv-shows' }
+  ] as const;
+
   trendingMovies: IMediaItem[] = [];
   trendingTvShows: IMediaItem[] = [];
   moviesLoading: boolean = true;
@@ -34,7 +47,7 @@ export class Landing implements OnInit {
     movies: 0,
     tvShows: 0,
     watched: 0,
-    progress: '0',
+    progress: '0'
   };
 
   ngOnInit(): void {
@@ -53,7 +66,7 @@ export class Landing implements OnInit {
       movies,
       tvShows,
       watched,
-      progress,
+      progress
     };
   }
 
@@ -78,7 +91,7 @@ export class Landing implements OnInit {
         this.tvShowsLoading = false;
         this.cdr.markForCheck();
         this.pageScroll.markPageReady('/');
-      },
+      }
     });
   }
 

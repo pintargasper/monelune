@@ -1,3 +1,5 @@
+@use '../../../shared/styles/page-patterns' as patterns;
+
 :host {
   display: block;
   flex: 0 0 245px;
@@ -67,10 +69,7 @@
 }
 
 .sidebar-welcome-label {
-  color: var(--ml-primary);
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-wide);
+  @include patterns.eyebrow-text;
 }
 
 .sidebar-welcome-name {

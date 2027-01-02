@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot, UrlTree, } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable, map } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
@@ -14,8 +14,8 @@ export const authGuard: CanActivateFn = (_route: ActivatedRouteSnapshot, state: 
       return router.createUrlTree(['/login'], {
         queryParams: {
           returnUrl: state.url,
-        },
+        }
       });
-    }),
+    })
   );
 };

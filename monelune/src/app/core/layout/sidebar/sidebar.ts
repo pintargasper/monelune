@@ -4,18 +4,20 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Observable, finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { IUserResponse } from '../../models/auth.models';
+import { PageScrollService } from '../../services/page-scroll.service';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
   imports: [RouterLink, RouterLinkActive, AsyncPipe],
   templateUrl: './sidebar.html',
-  styleUrl: './sidebar.scss',
+  styleUrl: './sidebar.scss'
 })
 export class Sidebar {
 
   private readonly authService: AuthService = inject(AuthService);
   private readonly router: Router = inject(Router);
+  private readonly pageScroll = inject(PageScrollService);
   readonly currentUser$: Observable<IUserResponse | null> = this.authService.currentUser$;
   readonly isLoggingOut: WritableSignal<boolean> = signal(false);
   readonly logoutError: WritableSignal<string> = signal('');
@@ -27,6 +29,12 @@ export class Sidebar {
 
   closeSidebar(): void {
     this.isMobileOpen.set(false);
+  }
+
+  navigateFromSidebar(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    this.closeSidebar();
+    this.pageScroll.requestNavigationTop();
   }
 
   onLogout(): void {

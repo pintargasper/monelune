@@ -9,7 +9,6 @@ import { IApiErrorResponse, AUTH_ERROR_MESSAGES, ILoginRequest, } from '../../..
 interface ISignInForm {
   email: FormControl<string>;
   password: FormControl<string>;
-  rememberMe: FormControl<boolean>;
 }
 
 @Component({
@@ -30,7 +29,6 @@ export class SignIn {
   readonly signInForm: FormGroup<ISignInForm> = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required]],
     password: ['', [Validators.required]],
-    rememberMe: [false],
   });
 
   passwordVisible: boolean = false;

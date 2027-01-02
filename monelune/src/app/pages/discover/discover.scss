@@ -1,7 +1,7 @@
+@use '../../shared/styles/page-patterns' as patterns;
+
 .discover-page {
-  min-height: 100%;
-  padding: 55px 0 80px;
-  overflow: hidden;
+  @include patterns.page-layout;
 }
 
 .discover-container {

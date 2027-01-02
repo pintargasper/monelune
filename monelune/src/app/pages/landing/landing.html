@@ -32,59 +32,35 @@
     </div>
   </section>
 
-  <section id="trending" class="content-section">
-    <div class="container">
-      <div class="section-header d-flex align-items-end justify-content-between mb-4">
-        <div>
-          <span class="section-eyebrow">WHAT'S POPULAR</span>
-          <h2 class="section-title mt-2 mb-1">Trending <span>Movies</span></h2>
-          <p class="section-description mb-0">Discover movies everyone's talking about</p>
+  @for (section of trendingSections; track section.type) {
+    <section class="content-section" [class.tv-section]="section.type === 'tv'" [attr.id]="section.type === 'movie' ? 'trending' : null">
+      <div class="container">
+        <div class="section-header d-flex align-items-end justify-content-between mb-4">
+          <div>
+            <span class="section-eyebrow">{{ section.eyebrow }}</span>
+            <h2 class="section-title mt-2 mb-1">Trending <span>{{ section.title }}</span></h2>
+            <p class="section-description mb-0">{{ section.description }}</p>
+          </div>
+          <a [routerLink]="section.link" class="section-link">View all</a>
         </div>
-        <a routerLink="/movies" class="section-link">View all</a>
+
+        @let items = section.type === 'movie' ? trendingMovies : trendingTvShows;
+        @if (section.type === 'movie' ? moviesLoading : tvShowsLoading) {
+          <div class="loading-message">Loading {{ section.type === 'movie' ? 'movies' : 'TV shows' }}...</div>
+        } @else if (items.length) {
+          <div class="row g-4 flex-nowrap overflow-hidden media-row">
+            @for (item of items; track item.id) {
+              <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
+                <app-media-card [item]="item" [type]="section.type" />
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-message text-center">No trending {{ section.type === 'movie' ? 'movies' : 'TV shows' }} available</p>
+        }
       </div>
-
-      @if (moviesLoading) {
-        <div class="loading-message">Loading movies...</div>
-      } @else if (trendingMovies.length) {
-        <div class="row g-4 flex-nowrap overflow-hidden media-row">
-          @for (movie of trendingMovies; track movie.id) {
-            <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <app-media-card [item]="movie" type="movie" />
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="empty-message text-center">No trending movies available</p>
-      }
-    </div>
-  </section>
-
-  <section class="content-section tv-section">
-    <div class="container">
-      <div class="section-header d-flex align-items-end justify-content-between mb-4">
-        <div>
-          <span class="section-eyebrow">WORTH THE WATCH</span>
-          <h2 class="section-title mt-2 mb-1">Trending <span>TV Shows</span></h2>
-          <p class="section-description mb-0">Stories that keep you coming back for more</p>
-        </div>
-        <a routerLink="/tv-shows" class="section-link">View all</a>
-      </div>
-
-      @if (tvShowsLoading) {
-        <div class="loading-message">Loading TV shows...</div>
-      } @else if (trendingTvShows.length) {
-        <div class="row g-4 flex-nowrap overflow-hidden media-row">
-          @for (tvShow of trendingTvShows; track tvShow.id) {
-            <div class="col-6 col-md-4 col-lg-3 col-xl-5th">
-              <app-media-card [item]="tvShow" type="tv" />
-            </div>
-          }
-        </div>
-      } @else {
-        <p class="empty-message text-center">No trending TV shows available</p>
-      }
-    </div>
-  </section>
+    </section>
+  }
 
   <section class="features content-section">
     <div class="container">

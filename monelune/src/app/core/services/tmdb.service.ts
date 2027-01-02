@@ -44,7 +44,7 @@ export class TmdbService {
   }
 
   getImageUrl(path: string | null, size: string = 'w500'): string {
-    if (!path) return 'assets/images/no-poster.png';
+    if (!path) return 'images/no-poster.png';
     return `${this.imageBaseUrl}/${size}${path}`;
   }
 }

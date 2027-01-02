@@ -1,7 +1,8 @@
+@use '../../shared/styles/navigation' as navigation;
+@use '../../shared/styles/page-patterns' as patterns;
+
 .library-page {
-  min-height: 100%;
-  padding: 55px 0 80px;
-  overflow: hidden;
+  @include patterns.page-layout;
 }
 
 .library-container {
@@ -19,38 +20,15 @@
 }
 
 .section-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ml-primary);
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-wide);
-
-  i {
-    font-size: var(--ml-font-sm);
-  }
+  @include patterns.inline-eyebrow;
 }
 
 .library-title {
-  margin: 15px 0 12px;
-  color: var(--ml-text);
-  font-size: var(--ml-font-display);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-tight);
-  line-height: var(--ml-leading-tight);
-
-  span {
-    color: var(--ml-primary);
-  }
+  @include patterns.page-title;
 }
 
 .library-description {
-  max-width: 580px;
-  margin: 0;
-  color: var(--ml-text-muted);
-  font-size: var(--ml-font-sm);
-  line-height: var(--ml-leading-relaxed);
+  @include patterns.page-description;
 }
 
 .collection-overview {
@@ -58,10 +36,7 @@
 }
 
 .collection-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
+  @include patterns.heading-row;
 }
 
 .collection-title {
@@ -73,9 +48,7 @@
 }
 
 .collection-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+  @include patterns.four-column-grid;
 }
 
 .stat-card {
@@ -84,9 +57,7 @@
   gap: 15px;
   min-width: 0;
   padding: 20px;
-  background: var(--ml-surface);
-  border: 1px solid var(--ml-border);
-  border-radius: var(--ml-radius-md);
+  @include patterns.surface-panel();
   transition: border-color var(--ml-transition), background var(--ml-transition), transform var(--ml-transition);
 
   &:hover {
@@ -167,9 +138,7 @@
   gap: 10px;
   padding: 15px;
   color: var(--ml-text-muted);
-  background: var(--ml-surface);
-  border: 1px solid var(--ml-border);
-  border-radius: var(--ml-radius-sm);
+  @include patterns.surface-panel(var(--ml-radius-sm));
   font-size: var(--ml-font-sm);
 
   > i {
@@ -231,9 +200,7 @@
   max-width: 100%;
   margin: 0 auto;
   padding: 5px;
-  background: var(--ml-surface);
-  border: 1px solid var(--ml-border);
-  border-radius: var(--ml-radius-sm);
+  @include patterns.surface-panel(var(--ml-radius-sm));
 }
 
 .library-navigation-group {
@@ -243,36 +210,8 @@
 }
 
 .library-navigation-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 13px;
-  color: var(--ml-text-secondary);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-semibold);
-  white-space: nowrap;
+  @include navigation.tab(36px, 0 13px, 7px);
   cursor: pointer;
-  transition: color var(--ml-transition), background var(--ml-transition), border-color var(--ml-transition);
-
-  i {
-    font-size: var(--ml-font-xs);
-  }
-
-  &:hover {
-    color: var(--ml-text);
-    background: var(--ml-surface-elevated);
-  }
-
-  &.active {
-    color: var(--ml-text-white);
-    background: var(--ml-primary);
-    border-color: var(--ml-primary);
-  }
 }
 
 .library-navigation-divider {

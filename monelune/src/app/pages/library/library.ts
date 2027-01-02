@@ -40,6 +40,7 @@ export class Library implements OnInit, OnDestroy {
   statsLoading: boolean = true;
   statsError: boolean = false;
   refreshing: boolean = false;
+  switching: boolean = false;
   statsRefreshing: boolean = false;
 
   ngOnInit(): void {
@@ -65,7 +66,7 @@ export class Library implements OnInit, OnDestroy {
 
       if (firstInitialization || filtersChanged) {
         this.initialized = true;
-        this.loadLibrary();
+        this.loadLibrary(false, !firstInitialization && this.results.length > 0);
       }
       if (firstInitialization || mediaTypeChanged) this.loadLibraryStats();
     });
@@ -101,15 +102,16 @@ export class Library implements OnInit, OnDestroy {
     }).then((_: boolean): null => null);
   }
 
-  private loadLibrary(preserveResults: boolean = false): void {
+  private loadLibrary(preserveResults: boolean = false, keepVisible: boolean = false): void {
     this.cancelLibraryRequest();
+    this.switching = keepVisible;
 
     const requestedPageCount: number = preserveResults ? Math.max(this.page, 1) : 1;
     if (!preserveResults) {
       this.page = 1;
       this.totalPages = 0;
       this.totalResults = 0;
-      this.results = [];
+      if (!keepVisible) this.results = [];
       this.loading = true;
       this.refreshing = false;
     } else this.refreshing = true;
@@ -135,6 +137,7 @@ export class Library implements OnInit, OnDestroy {
       if (requestId !== this.libraryRequestId) return;
       this.loading = false;
       this.refreshing = false;
+      this.switching = false;
       this.cdr.markForCheck();
     })
     ).subscribe({
@@ -144,6 +147,7 @@ export class Library implements OnInit, OnDestroy {
       },
       error: (): void => {
         if (requestId !== this.libraryRequestId) return;
+        if (keepVisible) this.results = [];
         this.error = !preserveResults;
         this.cdr.markForCheck();
       }
@@ -186,7 +190,14 @@ export class Library implements OnInit, OnDestroy {
   }
 
   onLoadMore(): void {
+    if (this.error) return;
     this.loadNextPage();
+  }
+
+  onRetryLibrary(): void {
+    this.error = false;
+    if (this.results.length) this.loadNextPage();
+    else this.loadLibrary();
   }
 
   private handleResponse(response: IDiscoverPageResponse, append: boolean): void {

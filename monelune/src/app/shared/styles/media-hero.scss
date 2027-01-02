@@ -1,0 +1,15 @@
+@mixin frame {
+  position: relative;
+  min-height: 570px;
+  display: flex;
+  align-items: center;
+  background-color: var(--ml-background);
+  background-position: center 25%;
+  background-size: cover;
+}
+
+@mixin overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--ml-background) 0%, rgba(24, 27, 39, 0.92) 35%, rgba(24, 27, 39, 0.55) 65%, rgba(24, 27, 39, 0.25) 100%);
+}

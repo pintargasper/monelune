@@ -5,7 +5,7 @@ import { API_CONFIG, IAuthEndpoints } from '../config/IApiConfig';
 import { IAuthResponse, ICsrfTokenResponse, ILoginRequest, IRegisterRequest, IUserResponse, } from '../models/auth.models';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class AuthService {
 
@@ -45,7 +45,7 @@ export class AuthService {
       shareReplay({
         bufferSize: 1,
         refCount: false,
-      }),
+      })
     );
     return this.sessionInitialization$;
   }
@@ -56,7 +56,7 @@ export class AuthService {
       catchError((): Observable<boolean> => {
         this.clearAuthentication();
         return of(false);
-      }),
+      })
     );
   }
 
@@ -65,7 +65,7 @@ export class AuthService {
         this.http.post<IAuthResponse>(`${this.authUrl}${this.authEndpoints.login}`, request, {
           headers: this.createCsrfHeaders(csrf),
           withCredentials: true,
-        }),
+        })
       ),
       tap((response: IAuthResponse): void => this.setAuthentication(response)),
     );
@@ -97,8 +97,8 @@ export class AuthService {
         this.http.post<IUserResponse>(`${this.authUrl}${this.authEndpoints.register}`, request, {
           headers: this.createCsrfHeaders(csrf),
           withCredentials: true,
-        }),
-      ),
+        })
+      )
     );
   }
 

@@ -1,3 +1,6 @@
+@use '../../../../shared/styles/navigation' as navigation;
+@use '../../../../shared/styles/page-patterns' as patterns;
+
 :host {
   display: block;
 }
@@ -13,38 +16,15 @@
 }
 
 .section-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--ml-primary);
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-wide);
-
-  i {
-    font-size: var(--ml-font-sm);
-  }
+  @include patterns.inline-eyebrow;
 }
 
 .discover-title {
-  margin: 15px 0 12px;
-  color: var(--ml-text);
-  font-size: var(--ml-font-display);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-tight);
-  line-height: var(--ml-leading-tight);
-
-  span {
-    color: var(--ml-primary);
-  }
+  @include patterns.page-title;
 }
 
 .discover-description {
-  max-width: 580px;
-  margin: 0;
-  color: var(--ml-text-muted);
-  font-size: var(--ml-font-sm);
-  line-height: var(--ml-leading-relaxed);
+  @include patterns.page-description;
 }
 
 .discover-toolbar {
@@ -108,41 +88,11 @@
   align-items: center;
   gap: 5px;
   padding: 5px;
-  background: var(--ml-surface);
-  border: 1px solid var(--ml-border);
-  border-radius: var(--ml-radius-sm);
+  @include patterns.surface-panel(var(--ml-radius-sm));
 }
 
 .discover-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 35px;
-  padding: 0 15px;
-  color: var(--ml-text-secondary);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-semibold);
-  white-space: nowrap;
-  transition: color var(--ml-transition), background var(--ml-transition), border-color var(--ml-transition);
-
-  i {
-    font-size: var(--ml-font-xs);
-  }
-
-  &:hover {
-    color: var(--ml-text);
-    background: var(--ml-surface-elevated);
-  }
-
-  &.active {
-    color: var(--ml-text-white);
-    background: var(--ml-primary);
-    border-color: var(--ml-primary);
-  }
+  @include navigation.tab(35px, 0 15px, 8px);
 }
 
 @media (max-width: 767.98px) {

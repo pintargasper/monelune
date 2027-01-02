@@ -83,7 +83,7 @@ export class MediaDetails implements OnInit {
 
           if (!Number.isInteger(id) || id <= 0) {
             this.loading = false;
-            this.loadError = 'Invalid media ID.';
+            this.loadError = 'Invalid media ID';
             this.cdr.markForCheck();
             return EMPTY;
           }
@@ -93,7 +93,7 @@ export class MediaDetails implements OnInit {
           ).pipe(
             timeout({ first: 15000 }),
             tap((response: IMediaDetails): void => {
-              if (!response) throw new Error('Invalid media response.');
+              if (!response) throw new Error('Invalid media response');
               this.details = response;
               this.cast = [...(response.credits?.cast ?? [])].sort((a: IMediaCastMember, b: IMediaCastMember): number =>
                   (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER)
@@ -313,7 +313,7 @@ export class MediaDetails implements OnInit {
 
   private updateUserState(nextState: IMediaState): void {
     if (!this.authService.getAccessToken()) {
-      this.actionError = 'Please sign in to manage your library.';
+      this.actionError = 'Please sign in to manage your library';
       this.cdr.markForCheck();
       return;
     }

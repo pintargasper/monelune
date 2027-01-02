@@ -1,3 +1,5 @@
+@use '../../../../shared/styles/page-patterns' as patterns;
+
 :host {
   display: block;
 }
@@ -8,10 +10,7 @@
 }
 
 .filters-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
+  @include patterns.heading-row;
 }
 
 .filters-title {
@@ -46,9 +45,7 @@
 }
 
 .filters-controls {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+  @include patterns.four-column-grid;
 }
 
 .filter-group {
@@ -128,9 +125,7 @@
   overflow-y: auto;
   margin-top: 5px !important;
   padding: 5px;
-  background: var(--ml-surface);
-  border: 1px solid var(--ml-border);
-  border-radius: var(--ml-radius-sm);
+  @include patterns.surface-panel(var(--ml-radius-sm));
   box-shadow: 0 8px 24px var(--ml-shadow-dropdown);
   scrollbar-width: thin;
   scrollbar-color: var(--ml-text-muted) transparent;

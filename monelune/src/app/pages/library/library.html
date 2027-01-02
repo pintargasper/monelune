@@ -157,22 +157,28 @@
         </div>
       </div>
 
-      @if (refreshing || statsRefreshing) {
+      @if (refreshing || statsRefreshing || switching) {
         <div class="library-refresh-indicator" role="status" aria-live="polite">
           <span class="refresh-dot"></span>
-          Updating collection
+          {{ switching ? 'Updating titles' : 'Updating collection' }}
         </div>
       }
     </section>
 
     <app-media-grid
+      heading="Collection Titles"
+      eyebrow="YOUR COLLECTION"
       [results]="results"
-      [loading]="loading"
+      [loading]="loading && !switching"
       [error]="error"
       [page]="page"
       [totalPages]="totalPages"
       [totalResults]="totalResults"
+      [emptyTitle]="filter === 'all' ? 'Your collection is empty' : 'No titles in this view'"
+      [emptyDescription]="filter === 'all' ? 'Explore Discover and add titles to build your collection' : 'Try another filter or explore new titles'"
+      emptyLink="/discover"
       (loadMore)="onLoadMore()"
+      (retry)="onRetryLibrary()"
     />
   </div>
 </main>

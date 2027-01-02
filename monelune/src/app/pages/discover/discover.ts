@@ -263,6 +263,12 @@ export class Discover implements OnInit, OnDestroy {
     this.loadNextPage();
   }
 
+  onRetry(): void {
+    this.error = false;
+    if (this.results.length) this.loadNextPage();
+    else this.loadDiscover();
+  }
+
   private handleResponse(response: IDiscoverPageResponse, append: boolean): void {
     const newResults: IDiscoverMediaItem[] = response.results ?? [];
     this.results = append ? [...this.results, ...newResults] : newResults;

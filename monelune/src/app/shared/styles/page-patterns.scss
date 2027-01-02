@@ -1,0 +1,63 @@
+@mixin eyebrow-text {
+  color: var(--ml-primary);
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-wide);
+}
+
+@mixin inline-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  @include eyebrow-text;
+
+  i {
+    font-size: var(--ml-font-sm);
+  }
+}
+
+@mixin page-title {
+  margin: 15px 0 12px;
+  color: var(--ml-text);
+  font-size: var(--ml-font-display);
+  font-weight: var(--ml-weight-bold);
+  letter-spacing: var(--ml-tracking-tight);
+  line-height: var(--ml-leading-tight);
+
+  span {
+    color: var(--ml-primary);
+  }
+}
+
+@mixin page-description {
+  max-width: 580px;
+  margin: 0;
+  color: var(--ml-text-muted);
+  font-size: var(--ml-font-sm);
+  line-height: var(--ml-leading-relaxed);
+}
+
+@mixin page-layout {
+  min-height: 100%;
+  padding: 55px 0 80px;
+  overflow: hidden;
+}
+
+@mixin heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+@mixin four-column-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+@mixin surface-panel($radius: var(--ml-radius-md)) {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-border);
+  border-radius: $radius;
+}

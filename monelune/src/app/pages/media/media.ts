@@ -4,9 +4,20 @@ import { ActivatedRoute, Data, RouterLink } from '@angular/router';
 import { TmdbService } from '../../core/services/tmdb.service';
 import { MediaDisplayStatus, MediaStatusService } from '../../core/services/media-status.service';
 import { MEDIA_CONFIG, IMediaConfig } from './media.config';
-import { IMediaItem, IMediaData, MediaType } from '../../core/models/media.models';
+import { IMediaItem, IMediaData, MediaType, IDiscoverParams } from '../../core/models/media.models';
 import { MediaCard } from '../../shared/components/media-card/media-card';
 import { PageScrollService } from '../../core/services/page-scroll.service';
+
+type IQuery = Pick<IDiscoverParams, 'type' | 'sortBy'> & { type: MediaType };
+
+interface ISection {
+  description: string;
+  eyebrow: string;
+  items: IMediaItem[];
+  key: string;
+  query: IQuery;
+  title: string;
+}
 
 @Component({
   selector: 'app-media',
@@ -34,6 +45,17 @@ export class Media implements OnInit {
   featuredBackdrop: string = '';
   loading: boolean = true;
 
+  sections: ReturnType<Media['buildSections']> = [];
+
+  private buildSections(): ISection[] {
+    return [
+      { key: 'trending', eyebrow: "WHAT'S POPULAR", title: this.config.trendingTitle, description: this.config.trendingDescription, items: this.trending, query: { type: this.mediaType, sortBy: 'popularity.desc' }},
+      { key: 'current', eyebrow: this.config.currentEyebrow, title: this.config.currentTitle, description: this.config.currentDescription, items: this.current.slice(0, 5), query: { type: this.mediaType }},
+      { key: 'upcoming', eyebrow: this.config.upcomingEyebrow, title: this.config.upcomingTitle, description: this.config.upcomingDescription, items: this.upcoming.slice(0, 5), query: { type: this.mediaType }},
+      { key: 'topRated', eyebrow: 'THE BEST OF ENTERTAINMENT', title: this.config.topRatedTitle, description: this.config.topRatedDescription, items: this.topRated, query: { type: this.mediaType, sortBy: 'vote_average.desc' } },
+    ];
+  }
+
   ngOnInit(): void {
     this.route.data.subscribe((data: Data): void => {
       const type = data['mediaType'] as MediaType;
@@ -54,6 +76,8 @@ export class Media implements OnInit {
     this.upcoming = [];
     this.topRated = [];
     this.genres = [];
+    this.sections = this.buildSections();
+
     this.tmdbService.getMediaPage(this.mediaType).subscribe({
       next: (response: IMediaData): void => {
         this.featured = response.featured;
@@ -61,6 +85,7 @@ export class Media implements OnInit {
         this.current = response.current ?? [];
         this.upcoming = response.upcoming ?? [];
         this.topRated = response.topRated ?? [];
+        this.sections = this.buildSections();
         this.genres = response.genres ?? [];
         this.setFeaturedBackdrop();
         this.loading = false;
@@ -71,7 +96,7 @@ export class Media implements OnInit {
         this.loading = false;
         this.cdr.markForCheck();
         this.pageScroll.markPageReady(path);
-      },
+      }
     });
   }
 

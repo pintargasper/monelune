@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { routes } from './app.routes';
 import { AuthService } from './core/services/auth.service';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
-import { DiscoverReuseStrategy } from './core/services/discover-reuse.strategy';
+import { DiscoverReuseStrategy } from './core/services/discover-reuse.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [

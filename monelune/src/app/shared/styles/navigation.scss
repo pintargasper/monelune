@@ -1,0 +1,46 @@
+@mixin underline {
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--ml-text);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms ease;
+  }
+}
+
+@mixin tab($height, $padding, $gap) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $gap;
+  min-height: $height;
+  padding: $padding;
+  color: var(--ml-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: var(--ml-font-xs);
+  font-weight: var(--ml-weight-semibold);
+  white-space: nowrap;
+  transition: color var(--ml-transition), background var(--ml-transition), border-color var(--ml-transition);
+
+  i {
+    font-size: var(--ml-font-xs);
+  }
+
+  &:hover {
+    color: var(--ml-text);
+    background: var(--ml-surface-elevated);
+  }
+
+  &.active {
+    color: var(--ml-text-white);
+    background: var(--ml-primary);
+    border-color: var(--ml-primary);
+  }
+}

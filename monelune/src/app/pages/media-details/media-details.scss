@@ -1,3 +1,6 @@
+@use '../../shared/styles/media-hero' as hero;
+@use '../../shared/styles/page-patterns' as patterns;
+
 :host {
   display: block;
   min-height: 100%;
@@ -56,20 +59,12 @@
 }
 
 .details-hero {
-  position: relative;
-  min-height: 570px;
-  display: flex;
-  align-items: center;
-  background-color: var(--ml-background);
-  background-position: center 25%;
-  background-size: cover;
+  @include hero.frame;
   background-repeat: no-repeat;
 }
 
 .details-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--ml-background) 0%, rgba(24, 27, 39, 0.92) 35%, rgba(24, 27, 39, 0.55) 65%, rgba(24, 27, 39, 0.25) 100%);
+  @include hero.overlay;
   pointer-events: none;
 }
 
@@ -329,10 +324,7 @@
 }
 
 .section-eyebrow {
-  color: var(--ml-primary);
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-wide);
+  @include patterns.eyebrow-text;
 }
 
 .section-title {

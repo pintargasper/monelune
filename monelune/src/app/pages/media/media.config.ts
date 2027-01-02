@@ -20,8 +20,6 @@ export interface IMediaConfig {
   currentStatus: string;
   upcomingStatus: string;
   exploreLabel: string;
-  currentCategory: string;
-  upcomingCategory: string;
 }
 
 export const MEDIA_CONFIG: Record<MediaType, IMediaConfig> = {
@@ -45,10 +43,7 @@ export const MEDIA_CONFIG: Record<MediaType, IMediaConfig> = {
     currentStatus: 'NOW IN CINEMAS',
     upcomingStatus: 'COMING SOON',
     exploreLabel: 'Explore Movies',
-    currentCategory: 'now-playing',
-    upcomingCategory: 'upcoming',
   },
-
   tv: {
     pageTitle: 'TV Shows',
     featuredLabel: 'FEATURED SERIES',
@@ -69,7 +64,5 @@ export const MEDIA_CONFIG: Record<MediaType, IMediaConfig> = {
     currentStatus: 'NOW AIRING',
     upcomingStatus: 'AIRING TODAY',
     exploreLabel: 'Explore TV Shows',
-    currentCategory: 'on-the-air',
-    upcomingCategory: 'airing-today',
   },
 };

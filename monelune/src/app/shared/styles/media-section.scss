@@ -1,31 +1,7 @@
-.content-section {
-  padding: 40px 0;
+@use './page-patterns' as patterns;
 
-  &#trending {
-    padding-top: 0;
-  }
-}
-
-.hero-eyebrow,
 .section-eyebrow {
-  color: var(--ml-primary);
-  font-size: var(--ml-font-xs);
-  font-weight: var(--ml-weight-bold);
-  letter-spacing: var(--ml-tracking-wide);
-}
-
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--ml-primary-soft);
-  border: 1px solid var(--ml-primary-border);
-  border-radius: 30px;
-}
-
-.tv-section {
-  background: var(--ml-background-secondary);
+  @include patterns.eyebrow-text;
 }
 
 .section-header {
@@ -62,9 +38,4 @@
   &:hover {
     color: var(--ml-primary);
   }
-}
-
-.features {
-  border-top: 1px solid var(--ml-border);
-  background: var(--ml-background-secondary);
 }

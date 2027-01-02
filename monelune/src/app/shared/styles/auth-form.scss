@@ -128,11 +128,6 @@
   }
 }
 
-.google-icon {
-  width: 17px;
-  height: 17px;
-}
-
 .form-group {
   margin-bottom: 12px !important;
 }
@@ -238,30 +233,6 @@
   &:focus-visible {
     outline: 2px solid var(--ml-primary);
     outline-offset: 3px;
-  }
-}
-
-.remember-option {
-  color: var(--ml-text-secondary);
-  font-size: var(--ml-font-xs);
-  cursor: pointer;
-
-  .form-check-input {
-    width: 14px;
-    height: 14px;
-    border-color: var(--ml-border-strong);
-    background-color: var(--ml-background-secondary);
-    box-shadow: none;
-
-    &:checked {
-      border-color: var(--ml-primary);
-      background-color: var(--ml-primary);
-    }
-
-    &:focus {
-      border-color: var(--ml-primary);
-      box-shadow: 0 0 0 3px var(--ml-focus-ring);
-    }
   }
 }
 

@@ -14,7 +14,7 @@
     @if (currentUser$ | async; as user) {
       <section class="sidebar-welcome">
         <span class="sidebar-welcome-label">WELCOME BACK</span>
-        <span class="sidebar-welcome-name">{{ user.username }}</span>
+        <span class="sidebar-welcome-name">{{ user.name }}</span>
       </section>
     }
   </div>
@@ -22,15 +22,15 @@
   <nav class="sidebar-navigation">
     <section class="sidebar-section">
       <span class="sidebar-section-title">Discover</span>
-      <a routerLink="/discover" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" (click)="closeSidebar()">
+      <a routerLink="/discover" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link" (click)="navigateFromSidebar($event)">
         <i class="bi bi-compass"></i>
         <span>Explore</span>
       </a>
-      <a routerLink="/movies" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+      <a routerLink="/movies" routerLinkActive="active" class="sidebar-link" (click)="navigateFromSidebar($event)">
         <i class="bi bi-film"></i>
         <span>Movies</span>
       </a>
-      <a routerLink="/tv-shows" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+      <a routerLink="/tv-shows" routerLinkActive="active" class="sidebar-link" (click)="navigateFromSidebar($event)">
         <i class="bi bi-tv"></i>
         <span>TV Shows</span>
       </a>
@@ -39,15 +39,15 @@
     @if (currentUser$ | async) {
       <section class="sidebar-section">
         <span class="sidebar-section-title">My Collection</span>
-        <a routerLink="/library" [queryParams]="{ filter: 'library' }" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <a routerLink="/library" [queryParams]="{ filter: 'library' }" routerLinkActive="active" class="sidebar-link" (click)="navigateFromSidebar($event)">
           <i class="bi bi-bookmark"></i>
           <span>Library</span>
         </a>
-        <a routerLink="/library" [queryParams]="{ filter: 'watched' }" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <a routerLink="/library" [queryParams]="{ filter: 'watched' }" routerLinkActive="active" class="sidebar-link" (click)="navigateFromSidebar($event)">
           <i class="bi bi-eye"></i>
           <span>Watched</span>
         </a>
-        <a routerLink="/library" [queryParams]="{ filter: 'ratings' }" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <a routerLink="/library" [queryParams]="{ filter: 'ratings' }" routerLinkActive="active" class="sidebar-link" (click)="navigateFromSidebar($event)">
           <i class="bi bi-star"></i>
           <span>Ratings</span>
         </a>
@@ -55,7 +55,7 @@
 
       <section class="sidebar-section">
         <span class="sidebar-section-title">Account</span>
-        <a routerLink="/settings" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+        <a routerLink="/settings" routerLinkActive="active" class="sidebar-link" (click)="navigateFromSidebar($event)">
           <i class="bi bi-gear"></i>
           <span>Settings</span>
         </a>

@@ -38,8 +38,7 @@ public class TmdbController {
     public Tmdb.DiscoverPageResponse discover(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "ALL") String type,
-            @RequestParam(required = false) String query,
-            @RequestParam(required = false) Integer genreId,
+            @RequestParam(required = false) String query,            @RequestParam(required = false) Integer genreId,
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Double minRating,
             @RequestParam(defaultValue = "popularity.desc") String sortBy,
