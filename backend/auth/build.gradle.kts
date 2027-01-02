@@ -60,3 +60,7 @@ tasks.withType<Test> {
     useJUnitPlatform()
     jvmArgs("-javaagent:${mockitoAgent.asPath}")
 }
+
+tasks.named<JavaExec>("bootRun") {
+    workingDir(rootProject.projectDir)
+}

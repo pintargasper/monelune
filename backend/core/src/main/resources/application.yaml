@@ -4,12 +4,11 @@ server:
 spring:
   application:
     name: monelune-core
-
-  datasource:
-    url: jdbc:mariadb://localhost:3306/monelune_core
-    username: monelune_core
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
+  config:
+    import:
+      - optional:file:./config/core/application-local.yaml # for .jar file
+      - optional:file:../config/core/application-local.yaml # when running from backend/core
+      - optional:file:./backend/config/core/application-local.yaml # when running from root
 
   jpa:
     open-in-view: false
@@ -17,28 +16,17 @@ spring:
     hibernate:
       ddl-auto: validate
 
-  flyway:
-    enabled: true
-    url: jdbc:mariadb://localhost:3306/monelune_core
-    user: monelune_core_migration
-    password: password
-
 security:
   cors:
-    allowed-origins: http://localhost:4200
     allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
     allowed-headers: Content-Type,Accept,Authorization
 
   jwt:
-    issuer: http://localhost:8082
     audience: monelune-core
     jwk-set-uri: http://localhost:8082/.well-known/jwks.json
 
   tmdb:
-    api-key: 91aa214161ab0097c5e086eb149db05a
-    access-token: eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5MWFhMjE0MTYxYWIwMDk3YzVlMDg2ZWIxNDlkYjA1YSIsIm5iZiI6MTc5ODM3NDU5NS4wNDE5OTk4LCJzdWIiOiI2YjMxMDRjMzA0NDJhMjY3OTBkYzRjYzAiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.zEez2cEMFPeqvWWvj21cbYmTgXeLAd_F4x87hEEDQKA
     base-url: https://api.themoviedb.org/3
-    image-base-url: https://image.tmdb.org/t/p
 
 management:
   endpoints:

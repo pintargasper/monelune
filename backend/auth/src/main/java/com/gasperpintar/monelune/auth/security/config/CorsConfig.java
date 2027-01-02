@@ -1,4 +1,3 @@
-
 package com.gasperpintar.monelune.auth.security.config;
 
 import org.springframework.beans.factory.annotation.Value;

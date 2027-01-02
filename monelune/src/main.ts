@@ -1,6 +1,13 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { loadApiConfig } from './app/core/config/api.config';
 
-bootstrapApplication(App, appConfig)
-  .catch((error:any): void => console.error(error));
+async function startApplication(): Promise<void> {
+  await loadApiConfig();
+  const [{ bootstrapApplication }, { appConfig }, { App }] = await Promise.all([
+    import('@angular/platform-browser'),
+    import('./app/app.config'),
+    import('./app/app')
+  ]);
+  await bootstrapApplication(App, appConfig);
+}
+
+startApplication().catch((error: unknown): void => console.error('Monelune could not start', error));

@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpInterceptorFn, HttpReq
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
-import { API_CONFIG } from '../config/IApiConfig';
+import { API_CONFIG } from '../config/api.config';
 import { AuthService } from '../services/auth.service';
 import { IAuthResponse } from '../models/auth.models';
 

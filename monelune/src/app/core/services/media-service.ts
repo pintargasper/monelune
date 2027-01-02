@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
-import { API_CONFIG, ILibrary } from '../config/IApiConfig';
+import { API_CONFIG, ILibrary } from '../config/api.config';
 import { IMediaState, MediaType } from '../models/media.models';
 import { LibraryService } from './library.service';
 

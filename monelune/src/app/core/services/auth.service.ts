@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable, catchError, finalize, map, of, shareReplay, switchMap, tap, } from 'rxjs';
-import { API_CONFIG, IAuthEndpoints } from '../config/IApiConfig';
+import { API_CONFIG, IAuthEndpoints } from '../config/api.config';
 import { IAuthResponse, ICsrfTokenResponse, ILoginRequest, IRegisterRequest, IUserResponse, } from '../models/auth.models';
 
 @Injectable({

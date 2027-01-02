@@ -4,12 +4,11 @@ server:
 spring:
   application:
     name: monelune-auth
-
-  datasource:
-    url: jdbc:mariadb://localhost:3306/monelune_auth
-    username: monelune_auth
-    password: password
-    driver-class-name: org.mariadb.jdbc.Driver
+  config:
+    import:
+      - optional:file:./config/auth/application-local.yaml # for .jar file
+      - optional:file:../config/auth/application-local.yaml # when running from backend/core
+      - optional:file:./backend/config/auth/application-local.yaml # when running from root
 
   jpa:
     open-in-view: false
@@ -17,21 +16,13 @@ spring:
     hibernate:
       ddl-auto: validate
 
-  flyway:
-    enabled: true
-    url: jdbc:mariadb://localhost:3306/monelune_auth
-    user: monelune_auth_migration
-    password: password
-
 security:
   cors:
-    allowed-origins: http://localhost:4200
     allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
     allowed-headers: Content-Type,Accept,Authorization,X-XSRF-TOKEN,X-CSRF-TOKEN
 
   jwt:
     key-id: monelune-auth
-    issuer: http://localhost:8082
     audience: monelune-core
     access-token-expiration: 600
     key-directory: ./data/keys
@@ -41,7 +32,7 @@ security:
     absolute-expiration-days: 30
     cleanup-retention-days: 10
     cookie-name: REFRESH
-    cookie-secure: false
+    cookie-secure: true
     cookie-same-site: Strict
 
   rate-limit:

@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
-import { API_CONFIG, ILibrary } from '../config/IApiConfig';
+import { API_CONFIG, ILibrary } from '../config/api.config';
 import { IDiscoverPageResponse, ILibraryPageParams, ILibraryStats, LibraryMediaType, } from '../models/media.models';
 
 @Injectable({

@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { API_CONFIG, IMediaEndpoints } from '../config/IApiConfig';
+import { API_CONFIG, IMediaEndpoints } from '../config/api.config';
 import { IDiscoverPageResponse, HomePageResponse, IDiscoverParams, IMediaData, MediaType, } from '../models/media.models';
 import { IMediaDetails } from '../models/media-details.model';
 
