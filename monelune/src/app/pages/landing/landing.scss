@@ -99,7 +99,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 22px;
+  gap: 12px;
 }
 
 .hero-button {
@@ -109,17 +109,6 @@
   padding: 12px 20px;
   border-radius: var(--ml-radius-sm);
   font-size: var(--ml-font-sm);
-}
-
-.hero-secondary-button {
-  color: var(--ml-text-secondary);
-  font-size: var(--ml-font-sm);
-  font-weight: var(--ml-weight-semibold);
-  transition: color var(--ml-transition);
-
-  &:hover {
-    color: var(--ml-text);
-  }
 }
 
 .hero-visual {

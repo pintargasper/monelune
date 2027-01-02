@@ -1,67 +1,43 @@
-# Monelune
+# Monelune Frontend
 
-**Discover | Watch | Enjoy**
+The Angular application provides the responsive interface for browsing movies and TV shows, viewing title details and managing a personal library.
 
-Monelune is a modern movie and TV show discovery platform designed to bring your favorite films and series together in one place.
+## Technology
 
-The application provides a cinematic and intuitive experience for discovering movies, exploring TV shows and organizing your personal watchlist.
+- Angular 21 and TypeScript
+- RxJS for asynchronous data flows
+- SCSS, Bootstrap and Bootstrap Icons
+- Angular Router and Reactive Forms
 
-## Features
+## Getting started
 
-- Discover movies and TV shows
-- Explore detailed information about movies and series
-- Search for your favorite content
-- Create and manage a personal watchlist
-- Save and organize favorite movies and TV shows
-- Enjoy a modern, responsive user interface
-
-## Built With
-
-- [Angular](https://angular.dev/) - Frontend framework
-- [TypeScript](https://www.typescriptlang.org/) - Programming language
-- [Bootstrap](https://getbootstrap.com/) - CSS framework
-- [Bootstrap Icons](https://icons.getbootstrap.com/) - Icon library
-- [SCSS](https://sass-lang.com/) - Styling
-
-## Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/)
-- [npm](https://www.npmjs.com/)
-
-### Installation
-
-Clone the repository:
+Install a Node.js version compatible with Angular 21 and npm. From this directory:
 
 ```bash
-git clone https://github.com/pintargasper/monelune
-```
-
-Navigate to the project directory:
-
-```bash
-cd monelune
-```
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-### Run the application
-
-```bash
+npm ci
 npm start
 ```
 
-Open [http://localhost:4200](http://localhost:4200) in your browser.
+Open [http://localhost:4200](http://localhost:4200). The backend services must be running for media data and account features to work. See the [backend README](../backend/README.md).
 
-## Project Status
+## Project layout
 
-**In Development**
+- `src/app/pages` contains the main views, including Discover, Library and Media Details
+- `src/app/core` contains routing-related layout, services and application configuration
+- `src/app/shared` contains reusable components, directives and styles
+- `public` contains static images, icons and the web manifest
 
----
+API base URLs are configured in `src/app/core/config/IApiConfig.ts`.
 
-Made with passion for cinema.
+## Commands
+
+```bash
+npm start
+npm run build
+npm test
+npm run watch
+```
+
+The production build is written to `dist/monelune`. For a development build, run `npm run build -- --configuration development`.
+
+See the [project README](../README.md) for the full setup.
