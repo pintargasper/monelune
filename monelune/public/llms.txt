@@ -1,0 +1,22 @@
+# Monelune
+
+> Monelune is a movie and TV discovery application with personal libraries and ratings.
+
+## About
+
+Browse trending, current, upcoming and top-rated titles. Search and filter
+movies and TV shows in Discover. Title pages include descriptions, cast,
+crew, ratings and available videos.
+
+Signed-in users can manage their personal library, mark titles as watched
+and rate them.
+
+## Pages
+
+- [Home](/): Overview of Monelune
+- [Movies](/movies): Movie collections
+- [TV shows](/tv-shows): TV show collections
+- [Discover](/discover): Search and filter movies and TV shows
+- [Library](/library): Personal collection, requires sign-in
+- [Sign in](/login): Access an existing account
+- [Register](/register): Create an account

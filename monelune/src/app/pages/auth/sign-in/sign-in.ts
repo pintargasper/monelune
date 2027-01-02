@@ -74,10 +74,6 @@ export class SignIn {
     });
   }
 
-  onForgotPassword(): void {
-    this.formMessage.set('Password recovery is not available yet');
-  }
-
   private getSafeReturnUrl(): string {
     const returnUrl: string | null = this.activatedRoute.snapshot.queryParamMap.get('returnUrl');
     if (!returnUrl || !returnUrl.startsWith('/') || returnUrl.startsWith('//') || returnUrl.includes('\\')) {

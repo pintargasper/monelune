@@ -1,6 +1,3 @@
-server:
-  port: 8081
-
 spring:
   application:
     name: monelune-core
@@ -15,18 +12,6 @@ spring:
     show-sql: false
     hibernate:
       ddl-auto: validate
-
-security:
-  cors:
-    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
-    allowed-headers: Content-Type,Accept,Authorization
-
-  jwt:
-    audience: monelune-core
-    jwk-set-uri: http://localhost:8082/.well-known/jwks.json
-
-  tmdb:
-    base-url: https://api.themoviedb.org/3
 
 management:
   endpoints:

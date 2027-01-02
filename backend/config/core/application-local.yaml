@@ -1,3 +1,6 @@
+server:
+  port: 8081
+
 spring:
   datasource:
     url: jdbc:mariadb://localhost:3306/monelune_core
@@ -14,10 +17,15 @@ spring:
 security:
   cors:
     allowed-origins: http://localhost:4200
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: Content-Type,Accept,Authorization
 
   jwt:
     issuer: http://localhost:8082
+    audience: monelune-core
+    jwk-set-uri: http://localhost:8082/.well-known/jwks.json
 
   tmdb:
-    api-key: 91aa214161ab0097c5e086eb149db05a
-    access-token: eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5MWFhMjE0MTYxYWIwMDk3YzVlMDg2ZWIxNDlkYjA1YSIsIm5iZiI6MTc5ODM3NDU5NS4wNDE5OTk4LCJzdWIiOiI2YjMxMDRjMzA0NDJhMjY3OTBkYzRjYzAiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.zEez2cEMFPeqvWWvj21cbYmTgXeLAd_F4x87hEEDQKA
+    api-key: <api-key>
+    access-token: <access-token>
+    base-url: https://api.themoviedb.org/3
